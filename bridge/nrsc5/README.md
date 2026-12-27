@@ -1,36 +1,45 @@
 <!--
 Changelog (UTC):
 - 2026-12-11T06:00:00Z: Created (v0.2.42-alpha)
+- 2026-12-27: Updated for external user-supplied model (v0.2.103-alpha); precompiled libnrsc5 binaries are no longer committed or shipped.
 -->
-# nrsc5: the HD Radio decoder inside SDRME_SDR
+# nrsc5: optional external HD Radio decoder
 
-SDRME_SDR decodes HD Radio (NRSC-5 / IBOC) with **nrsc5** (https://github.com/theori-io/nrsc5), an open-source
-decoder. The bridge (`bridge/hd_radio.py`) loads the library with `ctypes` and feeds it the FM station's signal.
+SDRME_SDR supports optional HD Radio (NRSC-5 / IBOC) decoding on **WFM** and **AM/MW** using **nrsc5**
+(https://github.com/theori-io/nrsc5). As of **v0.2.103-alpha**, SDRME_SDR does **not** commit or bundle precompiled
+`libnrsc5.dll` / `libnrsc5.so` binaries — you supply your own compiled library.
 
 | File | What it is |
 |---|---|
-| `win64/libnrsc5.dll` | nrsc5 for Windows x64, ready to use. Self-contained: FFTW 3.3.10, libusb 1.0.27, rtl-sdr 2.0.2 and faad2 2.11.2 (with nrsc5's HDC patch) are linked in statically, so it needs only Windows' own DLLs (KERNEL32, msvcrt, WS2_32). |
-| `nrsc5.py` | nrsc5's own Python wrapper (`support/nrsc5.py`), unchanged. It must match the library's commit. |
+| `nrsc5.py` | nrsc5's own Python `ctypes` wrapper (`support/nrsc5.py`), unchanged. Must match the commit of your `libnrsc5` build. |
 | `LICENSE-nrsc5.txt` | nrsc5's licence, GPL-3.0-or-later. |
-| `build_nrsc5.sh` | Rebuilds the library from source (Ubuntu / Debian / WSL, or the *nrsc5 library* GitHub workflow). |
+| `build_nrsc5.sh` | Rebuilds `libnrsc5` from source (Ubuntu / Debian / WSL / macOS). |
 
-**Version:** nrsc5 commit `33f891201616a7c2d85a51c1beef651d475b5381` (2026-11-30, reports itself as `33f8912`).
-Built 2026-12-11 with `build_nrsc5.sh --win64` (MinGW-w64 GCC 13, `-DUSE_SSE=ON`), then stripped.
-SHA-256 of `win64/libnrsc5.dll`: `fb16f9d3a360bd22c4b2a9149b25f16cfc93cf45abbcb07959bf12502f9ee81a`.
+**Tested upstream commit:** nrsc5 `33f891201616a7c2d85a51c1beef651d475b5381` (2026-11-30, reports itself as `33f8912`).
 
-**Source code (GPL):** the exact sources are nrsc5 at the commit above plus the dependency versions listed in its
-`CMakeLists.txt` (FFTW from fftw.org, libusb, rtl-sdr from osmocom, faad2 from knik0). `build_nrsc5.sh` fetches them
-and rebuilds the same library.
+## Build it yourself
 
-**Linux / macOS:** run `bash bridge/nrsc5/build_nrsc5.sh --native` (writes `linux64/libnrsc5.so`, not committed), or
-install nrsc5 system-wide (`make install`): the bridge also finds a system `libnrsc5`. `SDRME_NRSC5_DIR` points the
-bridge at any other folder.
+```bash
+# Linux / macOS (writes bridge/nrsc5/linux64/libnrsc5.so or macos/libnrsc5.dylib, git-ignored):
+sudo apt install git cmake autoconf automake libtool pkgconf texinfo libfftw3-dev librtlsdr-dev libusb-1.0-0-dev
+bash bridge/nrsc5/build_nrsc5.sh --native
 
-## Licensing, in plain words
-- nrsc5 is GPL-3.0. Using it yourself is fine. If you give the app (or the installer) to someone else, the GPL asks
-  that they can get nrsc5's source code too: point them to the nrsc5 repository and the commit above, and keep
-  `LICENSE-nrsc5.txt` with it (the installer does).
-- HD Radio's audio codec (HDC) is patented and owned by Xperi. nrsc5's HDC decoder was written by reverse engineering,
-  without a licence from Xperi. Personal, non-commercial listening is how nrsc5 is normally used; selling or
-  distributing an HD Radio receiver commercially would need a licence. Keep that in mind before sharing installers
-  widely.
+# Windows x64 cross-compile from Linux / WSL (writes bridge/nrsc5/win64/libnrsc5.dll, git-ignored):
+sudo apt install git cmake autoconf automake libtool pkgconf texinfo mingw-w64
+bash bridge/nrsc5/build_nrsc5.sh --win64
+```
+
+## Load it in SDRME_SDR
+
+- **Desktop app:** open **Help > External HD Radio (nrsc5)...** to open the local `nrsc5` folder, or turn on HD Radio
+  in the `WFM` / `AM` panel and click **Select libnrsc5 DLL…** (saved to `nrsc5_path.txt` for live reload).
+- **Environment variables:** `SDRME_NRSC5_DIR` overrides the search folder; `SDRME_NRSC5_LIB` points directly to a
+  specific `libnrsc5.dll` / `libnrsc5.so` file. On Linux / macOS a system install (`make install`) is also detected.
+
+## Licensing and patents, in plain words
+
+- **nrsc5** is **GPL-3.0-or-later** (`LICENSE-nrsc5.txt`). Its `CMakeLists.txt` lists the upstream libraries it links
+  (FFTW, libusb, rtl-sdr, faad2 with nrsc5's HDC patch).
+- **HD Radio** and the **HDC** audio codec are owned by **Xperi**. nrsc5's HDC decoder was written by reverse
+  engineering without a licence from Xperi. SDRME_SDR does not ship precompiled `libnrsc5` binaries; users who choose
+  to build and load their own copy are responsible for complying with applicable laws in their jurisdiction.

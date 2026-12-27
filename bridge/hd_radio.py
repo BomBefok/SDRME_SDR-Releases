@@ -52,24 +52,52 @@ def _lib_names():
     return ["libnrsc5.so", "libnrsc5.so.0"]
 
 
+PATH_OVERRIDE_FILE = "nrsc5_path.txt"
+
+
+def _plat():
+    return "win64" if os.name == "nt" else ("macos" if sys.platform == "darwin" else "linux64")
+
+
+def _default_nrsc5_dir():
+    return os.environ.get("SDRME_NRSC5_DIR") or os.path.join(NRSC5_DIR, _plat())
+
+
+def _override_file_path():
+    return os.path.join(_default_nrsc5_dir(), PATH_OVERRIDE_FILE)
+
+
+def _read_path_override():
+    p = _override_file_path()
+    try:
+        if os.path.isfile(p):
+            with open(p, "r", encoding="utf-8") as fh:
+                line = fh.read().strip()
+                return line or None
+    except OSError:
+        pass
+    return None
+
+
 def nrsc5_search_dirs():
-    """Folders searched for libnrsc5, first match wins."""
+    """Folders searched for user-supplied libnrsc5, first match wins."""
     dirs = []
     env = os.environ.get("SDRME_NRSC5_DIR")
     if env:
         dirs.append(env)
-    meipass = getattr(sys, "_MEIPASS", None)
-    if meipass:  # frozen bridge (desktop app): desktop/build_bridge.py puts the library in <_internal>/nrsc5
-        dirs.append(os.path.join(meipass, "nrsc5"))
-    if getattr(sys, "frozen", False):
-        dirs.append(os.path.join(os.path.dirname(sys.executable), "nrsc5"))
-    plat = "win64" if os.name == "nt" else ("macos" if sys.platform == "darwin" else "linux64")
+    plat = _plat()
     dirs.append(os.path.join(NRSC5_DIR, plat))  # source checkout (npm run dev)
     dirs.append(NRSC5_DIR)
     return dirs
 
 
 def find_libnrsc5():
+    env_lib = os.environ.get("SDRME_NRSC5_LIB", "").strip()
+    if env_lib:
+        return env_lib
+    override = _read_path_override()
+    if override:
+        return override
     for d in nrsc5_search_dirs():
         for name in _lib_names():
             p = os.path.join(d, name)
@@ -92,33 +120,64 @@ _LIB_STATE = {"tried": False, "mod": None, "path": None, "version": None, "error
 
 
 def load_nrsc5():
-    """Loads libnrsc5 once. Returns (wrapper module or None, status dict)."""
+    """Loads user-supplied libnrsc5 once. Returns (wrapper module or None, status dict)."""
     st = _LIB_STATE
     if not st["tried"]:
         st["tried"] = True
         path = find_libnrsc5()
         if not path:
-            st["error"] = "libnrsc5 not found (looked in: " + "; ".join(nrsc5_search_dirs()) + ")"
+            st["error"] = (
+                "External HD Radio library (libnrsc5) not installed — not shipped in SDRME_SDR. "
+                "Select your own compiled libnrsc5 DLL / .so or build it locally (Help > External HD Radio (nrsc5)...)."
+            )
+        elif not os.path.isfile(path) and (os.path.isabs(path) or os.sep in path or (os.altsep and os.altsep in path)):
+            st["path"] = path
+            st["error"] = f"Configured libnrsc5 path not found: {path}"
         else:
+            st["path"] = path
             try:
                 mod = _import_wrapper()
                 if os.name == "nt" and os.path.isabs(path):
-                    # The DLL is self-contained (static FFTW / libusb / rtl-sdr), but keep its folder on the search path
                     try:
                         os.add_dll_directory(os.path.dirname(path))
                     except (AttributeError, OSError):
                         pass
                 mod.NRSC5.libnrsc5 = ctypes.CDLL(path)
                 st["mod"] = mod
-                st["path"] = path
+                st["error"] = ""
                 try:
                     st["version"] = mod.NRSC5.get_version()
                 except Exception:
                     st["version"] = "unknown"
             except Exception as e:  # pragma: no cover (depends on the PC)
+                st["mod"] = None
+                st["version"] = None
                 st["error"] = f"could not load {path}: {e}"
     status = {"available": st["mod"] is not None, "path": st["path"], "version": st["version"], "error": st["error"]}
     return st["mod"], status
+
+
+def reload_nrsc5(explicit_path=None):
+    """Optionally persists/clears nrsc5_path.txt, resets cached load state, and reloads libnrsc5."""
+    if explicit_path is not None:
+        p = _override_file_path()
+        cleaned = str(explicit_path).strip()
+        if not cleaned:
+            try:
+                if os.path.isfile(p):
+                    os.unlink(p)
+            except OSError:
+                pass
+        else:
+            os.makedirs(os.path.dirname(p), exist_ok=True)
+            with open(p, "w", encoding="utf-8") as fh:
+                fh.write(cleaned + "\n")
+    _LIB_STATE["tried"] = False
+    _LIB_STATE["mod"] = None
+    _LIB_STATE["path"] = None
+    _LIB_STATE["version"] = None
+    _LIB_STATE["error"] = ""
+    return load_nrsc5()
 
 
 class FftResampler:
@@ -244,9 +303,11 @@ class HdRadioDecoder:
 
     def status(self):
         if not self.lib["available"]:
-            state, message = "missing", (
-                "nrsc5 library missing: " + (self.lib["error"] or "?")
-                + (" (reinstall SDRME_SDR)" if getattr(sys, "frozen", False) else " (git pull: bridge/nrsc5/)")
+            has_bad_path = bool(self.lib.get("path"))
+            state = "error" if has_bad_path else "missing"
+            message = self.lib["error"] or (
+                "External HD Radio library (libnrsc5) not installed — not shipped in SDRME_SDR. "
+                "Select your own compiled libnrsc5 DLL / .so or build it locally (Help > External HD Radio (nrsc5)...)."
             )
         elif not self.enabled:
             state, message = "off", "HD Radio off"
@@ -311,15 +372,14 @@ class HdRadioDecoder:
         self.program = program
         band_changed = band != self.band
         self.band = band
-        if enabled and self.lib["available"]:
-            if not self.enabled:
-                self.enabled = True
+        self.enabled = enabled
+        if self.enabled and self.lib["available"]:
+            if not self._running:
                 self._start()
             elif band_changed:
                 self._stop()
                 self._start()
-        elif not enabled and self.enabled:
-            self.enabled = False
+        elif self._running:
             self._stop()
         self._status_dirty = True
         self._publish(force=True)
@@ -341,6 +401,18 @@ class HdRadioDecoder:
         with self._lock:
             self._q.clear()
             self._q_samples = 0
+
+    def reload(self, explicit_path=None):
+        """Stops any active session, reloads user-supplied libnrsc5, and restarts if HD was enabled."""
+        was_running = self._running
+        if was_running:
+            self._stop()
+        self.mod, self.lib = reload_nrsc5(explicit_path)
+        if self.enabled and self.lib["available"]:
+            self._start()
+        self._status_dirty = True
+        self._publish(force=True)
+        return self.status()
 
     def close(self):
         self.enabled = False

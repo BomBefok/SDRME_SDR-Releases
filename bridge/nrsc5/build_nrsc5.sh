@@ -1,12 +1,12 @@
 #!/usr/bin/env bash
-# Rebuilds the HD Radio decoder library (nrsc5) that SDRME_SDR ships in bridge/nrsc5/.
+# Builds the optional user-supplied HD Radio decoder library (nrsc5; not shipped in SDRME_SDR).
 #
 # Changelog (UTC):
 # - 2026-12-11T06:00:00Z: Created (v0.2.42-alpha). Builds nrsc5 at the pinned commit below.
 #     --win64   (default) cross-compile libnrsc5.dll for Windows x64 with MinGW-w64 -> bridge/nrsc5/win64/
 #               (static FFTW / libusb / rtl-sdr / faad2 inside: the DLL needs only Windows' own DLLs)
 #     --native  build libnrsc5.so for this Linux PC -> bridge/nrsc5/linux64/ (not committed)
-#   Runs on Ubuntu / Debian / WSL (the .github/workflows/nrsc5-library.yml workflow runs it on GitHub too).
+#   Runs on Ubuntu / Debian / WSL.
 #   Needs: sudo apt install git cmake autoconf automake libtool pkgconf texinfo mingw-w64
 #          (--native also: libfftw3-dev librtlsdr-dev libao-dev libusb-1.0-0-dev)
 #

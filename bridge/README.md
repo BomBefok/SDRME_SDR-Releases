@@ -25,12 +25,13 @@ You need Python 3.12. Run the commands in the folder that contains `bridge` and 
 
 | Folder | Library | Command |
 |---|---|---|
-| `nrsc5` | HD Radio | `bash bridge/nrsc5/build_nrsc5.sh --win64` |
 | `freedv` | FreeDV, M17 | `bash bridge/freedv/build_freedv_libs.sh --win64` |
 | `wsjtx` | FT8 / FT4 | `bash bridge/wsjtx/build_ftx_lib.sh --win64` |
 | `soapysdr` | SoapyRemote | `bash bridge/soapysdr/build_soapy_remote.sh --win64` |
 | `airspy` | Airspy | `bash bridge/airspy/build_airspy.sh --win64` |
 | `rtlsdr` | RTL-SDR Blog driver | `python bridge/rtlsdr/fetch_rtlsdr_dll.py` (Linux: `bash bridge/rtlsdr/build_rtlsdr_linux.sh`) |
+
+Optional user-supplied codec (not bundled in `resources\bridge\_internal`): build `libnrsc5` for HD Radio yourself with `bash bridge/nrsc5/build_nrsc5.sh --win64` (or `--native` on Linux / macOS).
 
 For a Linux bridge, use `--native` instead of `--win64`.
 

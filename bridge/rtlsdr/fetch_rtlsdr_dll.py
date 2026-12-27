@@ -27,26 +27,29 @@ def _download(url: str) -> bytes:
         return resp.read()
 
 
-def _resolve_zip_url() -> str:
+def _resolve_release_info() -> tuple[str, str, str]:
+    """Returns (zip_url, tag_name, html_url) for the latest rtl-sdr-blog release."""
     try:
         meta = json.loads(_download(RELEASE_API).decode("utf-8"))
+        tag = str(meta.get("tag_name") or "unknown")
+        html_url = str(meta.get("html_url") or "https://github.com/rtlsdrblog/rtl-sdr-blog/releases")
         for asset in meta.get("assets", []):
             name = str(asset.get("name", ""))
             if name.lower().endswith(".zip") and "release" in name.lower():
-                return str(asset["browser_download_url"])
+                return str(asset["browser_download_url"]), tag, html_url
         for asset in meta.get("assets", []):
             name = str(asset.get("name", ""))
             if name.lower().endswith(".zip"):
-                return str(asset["browser_download_url"])
+                return str(asset["browser_download_url"]), tag, html_url
     except Exception as exc:
         print(f"[fetch_rtlsdr_dll] GitHub API lookup failed ({exc}); using fallback URL", flush=True)
-    return FALLBACK_ZIP
+    return FALLBACK_ZIP, "latest (GitHub API lookup failed)", "https://github.com/rtlsdrblog/rtl-sdr-blog/releases/latest"
 
 
 def main():
     os.makedirs(OUT_DIR, exist_ok=True)
-    url = _resolve_zip_url()
-    print(f"[fetch_rtlsdr_dll] Downloading {url} ...", flush=True)
+    url, tag, html_url = _resolve_release_info()
+    print(f"[fetch_rtlsdr_dll] Downloading {url} (tag: {tag}) ...", flush=True)
     raw = _download(url)
 
     extracted = []
@@ -71,7 +74,17 @@ def main():
     if not any(f.lower() == "rtlsdr.dll" for f in extracted):
         sys.exit(f"[fetch_rtlsdr_dll] ERROR: rtlsdr.dll not found in {url} (extracted: {extracted})")
 
-    print(f"[fetch_rtlsdr_dll] Installed into {OUT_DIR}: {', '.join(sorted(extracted))}", flush=True)
+    tag_file = os.path.join(OUT_DIR, "RELEASE_TAG.txt")
+    with open(tag_file, "w", encoding="utf-8") as tf:
+        tf.write(
+            "RTL-SDR Blog driver (GPL-2.0-or-later)\n"
+            f"Release tag: {tag}\n"
+            f"Release page: {html_url}\n"
+            f"Asset URL: {url}\n"
+            "Source repository: https://github.com/rtlsdrblog/rtl-sdr-blog\n"
+        )
+
+    print(f"[fetch_rtlsdr_dll] Installed into {OUT_DIR}: {', '.join(sorted(extracted))} (tag: {tag})", flush=True)
 
 
 if __name__ == "__main__":

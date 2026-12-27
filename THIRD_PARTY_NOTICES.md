@@ -11,26 +11,29 @@ Changelog (UTC):
 -->
 # Third-party notices and licences
 
-SDRME_SDR is free software under the **GNU General Public License v3.0 or later** ([LICENSE](LICENSE)). It is built on
-the work of many other projects, listed below with their licences. The full licence texts are in [licenses/](licenses/);
-the Windows installer puts them in `<install folder>\resources\licenses\`. In the app, **Settings > Licences** shows the
-same list.
+The **SDRME_SDR Hardware Bridge** (`bridge/`, `desktop/build_bridge.py`) is free software under the **GNU General Public
+License v3.0 or later** ([LICENSE](LICENSE)), with its full source code published on `SDRME_SDR-Releases`. The
+**SDRMe Spectrum app** (`src/`, `server.ts`, desktop shell) is a separate program provided free for personal use while
+its source code remains private; it contains no third-party GPL code and talks to the GPL-3.0 bridge only over local
+loopback WebSocket / HTTP connections. The full licence texts are in [licenses/](licenses/); the desktop installers put
+them in `<install folder>\resources\licenses\`. In the app, **Settings > Licences** shows the same list.
 
 This page states facts about the licences. It is not legal advice.
 
 ## In plain English
 
 - **You can give the app away for free.** Every part that ships with it allows that.
-- **Keep these licence files with the app.** The HD Radio decoder (nrsc5) and the RTL-SDR driver are under the GPL,
-  which asks that anyone who gets the app can also get the source code. Where to get it is listed under *Source code of
+- **Keep these licence files with the app.** The hardware bridge (GPL-3.0-or-later) and RTL-SDR Blog driver (GPL-2.0-or-later)
+  require that anyone who gets the app can also get their source code. Where to get it is listed under *Source code of
   the GPL and LGPL parts*.
-- **Never ship the TETRA voice codec.** Each user downloads it from ETSI and builds it on their own PC, and that is how
-  it must stay.
-- **Patents are a separate question from licences.** The digital voice codecs are DVSI's. Google Patents lists the IMBE
-  (P25 Phase 1) and original AMBE (D-Star) patents as expired; AMBE+2 (DMR, YSF, NXDN, P25 Phase 2) has one US patent
-  listed as active until May 2028 (see *Patents and trademarks*). HD Radio's audio codec belongs to Xperi.
-  Free hobby decoders using the same methods (DSD, DSD+, OP25, SDR++, SDRTrunk, nrsc5) have been shared for many
-  years; selling a product with them would be a different matter.
+- **Never ship the TETRA voice codec, an AMBE+2 vocoder, or precompiled `libnrsc5`.** Each user downloads and builds the
+  ETSI TETRA codec on their own PC. **AMBE+2** (`3600x2450`, used by DMR, YSF DN/V-D1, NXDN, P25 Phase 2) is **not**
+  shipped in SDRME_SDR due to DVSI's US patent `US 8,359,197 B2` (listed as active until May 2028); users may load their
+  own external `mbelib` / `mbelib-neo` shared library if permitted by local law. **HD Radio (`libnrsc5`)** is likewise
+  **not** shipped precompiled (HD Radio and HDC belong to Xperi); users may supply their own compiled `libnrsc5` library.
+- **Patents are a separate question from licences.** Google Patents lists the IMBE (P25 Phase 1, YSF VW), original
+  AMBE (D-Star), and voiced phase-regeneration (`US 5,701,390`) patents as expired; AMBE+2 has one US patent listed as
+  active until May 2028 (see *Patents and trademarks*). HD Radio's audio codec belongs to Xperi.
 
 ## Built into the app (browser and desktop)
 
@@ -44,7 +47,7 @@ This page states facts about the licences. It is not legal advice.
 | LAME MP3 encoder (lamejs) | MP3 recording | LGPL-3.0 | `LGPL-3.0.txt`, `GPL-3.0.txt` |
 | RNNoise (@shiguredo/rnnoise-wasm) | Smart AI filter | BSD-3-Clause (RNNoise), Apache-2.0 (WebAssembly build) | `RNNoise-BSD-3-Clause.txt`, `Apache-2.0.txt` |
 | DeepFilterNet 3 (@lofcz/deepfilternet-web) | Super AI filter, model weights included | MIT OR Apache-2.0 | `DeepFilterNet-MIT.txt`, `Apache-2.0.txt` |
-| mbelib 1.3.0 (TypeScript port) | AMBE / AMBE+2 / IMBE voice for DMR, YSF, P25, NXDN, D-Star | ISC | `mbelib-ISC.txt` |
+| mbelib 1.3.0 (TypeScript port) | IMBE (P25 Phase 1, YSF VW) and original AMBE 3600x2400 (D-Star) voice; AMBE+2 is **not** included | ISC | `mbelib-ISC.txt` |
 | DSD and DSD-FME | Framing, interleave and scrambler tables | ISC | `DSD-ISC.txt` |
 | EiBi shortwave schedule code tables | SW Schedule names | Free to use and redistribute (Eike Bierwirth) | |
 
@@ -54,21 +57,18 @@ Notes:
   use them: its D-Star decoder reads the header from the slow data and uses the standard CRC-CCITT. Its AMBE interleave
   table comes from DSD's ISC-licensed `dstar_const.h`.
 
-## Shipped in the Windows installer
+## Shipped in the desktop installers (Windows / Linux)
 
 | Part | Used for | Licence | Source / notes |
 |---|---|---|---|
 | Electron 45 | Desktop window (Chromium, FFmpeg) | MIT (Chromium: BSD-3-Clause and others) | Electron adds `LICENSE.electron.txt` and `LICENSES.chromium.html` to the install folder |
+| Express (and bundled server dependencies) | Local loopback HTTP server (`server.mjs`) | MIT / ISC / BSD-3-Clause | `npm-server-notices.txt` (generated by `scripts/gen-licenses.ts`) |
+| dotenv | Environment loader bundled into `server.mjs` | BSD-2-Clause | `npm-server-notices.txt` |
 | Python 3 runtime | Runs the frozen SDR bridge | PSF-2.0 | Copied to `resources\bridge\_internal\licenses\` at build time |
 | NumPy | Bridge DSP | BSD-3-Clause (OpenBLAS BSD-3-Clause; GCC runtime GPL-3.0 with Runtime Library Exception) | Its `*.dist-info` licence files ship with the bridge |
 | websockets | Bridge connection | BSD-3-Clause | `*.dist-info` ships with the bridge |
 | pySerial | CAT control | BSD-3-Clause | `*.dist-info` ships with the bridge |
 | PyInstaller bootloader | Starts the bridge | GPL-2.0 with bootloader exception | The exception allows any licence for the packed program |
-| nrsc5 (libnrsc5.dll, commit 33f8912) | HD Radio | GPL-3.0-or-later | https://github.com/theori-io/nrsc5 at commit `33f891201616a7c2d85a51c1beef651d475b5381`; rebuild with `bridge/nrsc5/build_nrsc5.sh` |
-| inside libnrsc5.dll: faad2 2.11.2 + nrsc5 HDC patch | HD Radio audio | GPL-2.0-or-later | https://github.com/knik0/faad2 |
-| inside libnrsc5.dll: FFTW 3.3.10 | FFT | GPL-2.0-or-later | https://www.fftw.org/ |
-| inside libnrsc5.dll: libusb 1.0.27 | USB | LGPL-2.1 | https://github.com/libusb/libusb |
-| inside libnrsc5.dll: rtl-sdr 2.0.2 | (nrsc5's own RTL input, not used) | GPL-2.0-or-later | https://gitea.osmocom.org/sdr/rtl-sdr |
 | codec2 1.2.0 (libcodec2.dll) | FreeDV 700D / 700E / 1600; M17 voice (Codec 2 3200 / 1600) | LGPL-2.1 | https://github.com/drowe67/codec2 commit `06d4c11e`; separate DLL, replaceable |
 | RADE (librade.dll) with Opus 1.6.1 | FreeDV RADE V1 / V2 | BSD-2-Clause (RADE), BSD-3-Clause (Opus) | https://github.com/freedv/rade_c commit `28d4483a` |
 | RADE text decoder (rade_text.py port) | RADE callsigns | BSD-2-Clause | freedv-gui `src/rade_text.cpp` |
@@ -79,14 +79,12 @@ Notes:
 | inside airspyhf.dll and airspy.dll: libusb 1.0.27 | USB | LGPL-2.1 | https://github.com/libusb/libusb/releases/tag/v1.0.27; the same script relinks the DLLs |
 | RTL-SDR Blog driver (rtlsdr.dll) | RTL-SDR Blog V3 / V4 | GPL-2.0-or-later | https://github.com/rtlsdrblog/rtl-sdr-blog, the release the installer build downloaded |
 
-**Linux AppImage / .deb (v0.2.83-alpha)** ("Linux build: system libraries from Ubuntu 22.04" in Settings > Licences) ship the same parts built for Linux (`libnrsc5.so`, `libcodec2.so`,
+**Linux AppImage / .deb (v0.2.83-alpha)** ("Linux build: system libraries from Ubuntu 22.04" in Settings > Licences) ship the same parts built for Linux (`libcodec2.so`,
 `librade.so`, `libftx.so`, `libsoapyremote.so`, `libairspyhf.so`, `libairspy.so`, from the same commits) plus:
 
 | Part | Used for | Licence | Source |
 |---|---|---|---|
 | RTL-SDR Blog driver (librtlsdr.so, commit 81c394d) | RTL-SDR Blog V3 / V4 | GPL-2.0-or-later | https://github.com/rtlsdrblog/rtl-sdr-blog at `81c394da3c97542734d16899d8b34c2fb62d76ba`; `bridge/rtlsdr/build_rtlsdr_linux.sh` rebuilds it |
-| FFTW 3 (libfftw3f.so.3, Ubuntu 22.04) | FFT for libnrsc5.so | GPL-2.0-or-later | Ubuntu `fftw3` source package |
-| rtl-sdr (librtlsdr.so.2, osmocom, Ubuntu 22.04) | linked by libnrsc5.so (its own RTL input, not used) | GPL-2.0-or-later | Ubuntu `rtl-sdr` source package |
 | libusb 1.0 (Ubuntu 22.04) | USB for the RTL-SDR and Airspy drivers | LGPL-2.1-or-later | Ubuntu `libusb-1.0` source package |
 | libudev (Ubuntu 22.04) | used by libusb | LGPL-2.1-or-later | Ubuntu `systemd` source package |
 | libcap (Ubuntu 22.04) | used by libudev | BSD-3-Clause | Ubuntu `libcap2` source package |
@@ -96,12 +94,18 @@ Full texts: `GPL-3.0.txt`, `GPL-2.0.txt`, `LGPL-2.1.txt`, `LGPL-3.0.txt`, `Apach
 `Opus-BSD-3-Clause.txt`, `RADE-text-BSD-2-Clause.txt`, `ft8_lib-MIT.txt`, `BSL-1.0.txt`, `libairspyhf-BSD-3-Clause.txt`, `libairspy-BSD-MIT.txt` in [licenses/](licenses/). The bridge folder also keeps
 `nrsc5\LICENSE-nrsc5.txt` + `GPL-3.0.txt` and `freedv\LICENSE-*.txt` and `wsjtx\LICENSE-ft8_lib.txt` and `soapysdr\LICENSE-soapysdr.txt` and `airspy\LICENSE-*.txt` next to the libraries.
 
-## Installed, downloaded or built by you (not shipped)
+## Installed, downloaded or accessed online by you (not shipped)
 
 | Part | Used for | Licence | Notes |
 |---|---|---|---|
 | SDRplay API 3.x | RSP1A driver | Proprietary freeware (SDRplay) | You install it from sdrplay.com |
 | ETSI TETRA speech codec (EN 300 395-2) | TETRA voice | ETSI licence terms | Built on your PC from ETSI's zip (**Help > Install TETRA codec**). Git-ignored and never in the installer. Do not share the built codec |
+| External AMBE+2 vocoder (mbelib / mbelib-neo, user-supplied) | Optional AMBE+2 voice (DMR, YSF DN/V-D1, NXDN, P25 Phase 2) | ISC (code); DVSI US patent 8,359,197 B2 until May 2028 | Not shipped. Users supply their own compiled `libmbe` DLL / `.so` (or build locally via **Help > External AMBE+2 Vocoder...**) if permitted by local law |
+| nrsc5 (libnrsc5, user-supplied) | Optional HD Radio decoder (FM and AM / MW IBOC) | GPL-3.0-or-later | Not shipped. Users supply their own compiled `libnrsc5` DLL / `.so` (or build locally with `bridge/nrsc5/build_nrsc5.sh`) via **Help > External HD Radio (nrsc5)...** or the WFM / AM HD panel. HD Radio / HDC belong to Xperi |
+| CARTO Dark Matter & OpenStreetMap basemap tiles | Map backgrounds for ADS-B Radar & HFDL Global Map | CARTO Basemap Terms (non-commercial) & OpenStreetMap ODbL | Loaded live online (not shipped). Attribution: *© OpenStreetMap contributors © CARTO*. Free for non-commercial use; commercial/high-volume use may require a CARTO licence |
+| ADSBdb, HexDB and adsb.lol | Public aircraft metadata, photo & route lookup (ADS-B / HFDL) | Public aviation lookup APIs | Queried live on demand; cached locally in memory |
+| retlector.eu TLE satellite feed | Active satellite TLEs (SSTV Doppler correction) | Public TLE data feed | Fetched on demand; cached locally for 6 hours |
+| PSK Reporter and WSPRnet | Opt-in FT8 / FT4 / WSPR reception spot reporting | Public amateur-radio reception networks (see each service's terms) | Disabled by default. Uploads to `report.pskreporter.info:4739` (IPFIX/UDP) and `https://wsprnet.org/post` (HTTP) |
 | WSJT-X 2.x (jt9, wsprd) | FT8 / FT4 panel: JT65, JT9, JT4, Q65, FST4, FST4W, WSPR (optional; also FT8 / FT4 when chosen) | GPL-3.0 | Not included: install WSJT-X from https://wsjt.sourceforge.io/wsjtx.html; SDRME_SDR runs its `jt9` / `wsprd` as separate programs. The GridTracker link writes the WSJT-X compatible UDP message format from scratch. WSJT-X is by Joe Taylor, K1JT, and the WSJT Development Group; SDRME_SDR is not affiliated with it |
 | faster-whisper, CTranslate2, SentencePiece | Voice Transcription engine | MIT, MIT, Apache-2.0 | `pip install -r bridge/requirements-stt.txt` |
 | Whisper speech models | Voice Transcription | MIT (OpenAI) | Downloaded on first use |
@@ -116,9 +120,10 @@ Full texts: `GPL-3.0.txt`, `GPL-2.0.txt`, `LGPL-2.1.txt`, `LGPL-3.0.txt`, `Apach
 | OP25, SDRTrunk, MMDVMHost, gr-ysf, DSDcc, JMBE, mbelib-neo | P25 Phase 2 scrambler and ISCH, YSF FICH CRC and interleave, vocoder phase constants | GPL-2.0-or-later / GPL-3.0 |
 | M17 specification and libm17 | M17 sync words, randomizer, puncturing, interleaver, Golay, CRC and callsign coding (decoder written from the specification rev 2.1.0; tables and test vectors checked against libm17 1.4.5, https://github.com/M17-Project/libm17) | GFDL-1.3 (specification text), GPL-2.0-or-later (libm17) |
 | osmo-tetra | TETRA codec block format and the small portability fixes applied when the ETSI codec is built on your PC | AGPL-3.0 |
+| dumphfdl and liquid-dsp | Cross-checks for ARINC 635 HFDL framing, scrambler, constellation and PDU field conventions (clean-room implementation; no code copied) | GPL-3.0 (dumphfdl), MIT (liquid-dsp) |
 
 Protocol tables (sync words, interleave orders, CRC polynomials) come from the published standards and were
-cross-checked against these projects. SDRME_SDR's own GPL-3.0 licence is compatible with all of them.
+cross-checked against these projects. No code from these GPL / AGPL reference projects is copied into SDRME_SDR; the Hardware Bridge itself is GPL-3.0-or-later.
 
 ## Patents and trademarks
 
@@ -127,9 +132,10 @@ cross-checked against these projects. SDRME_SDR's own GPL-3.0 licence is compati
 
   | Codec | Used by | Patent | Status (Google Patents label) |
   |---|---|---|---|
-  | IMBE | P25 Phase 1 | US 5,226,084 and later full-rate filings | Expired (5,226,084 in 2010) |
+  | IMBE | P25 Phase 1, YSF VW | US 5,226,084 and later full-rate filings | Expired (5,226,084 in 2010) |
+  | Voiced phase regeneration | Built-in `mbelib.ts` Natural tone | US 5,701,390 | Expired Feb 2015 |
   | AMBE (original, 3600x2400) | D-Star | US 5,664,051, 5,754,974, 6,199,037, 6,912,496 | Expired (2014, 2015, about 2017-2018, 2022) |
-  | AMBE+2 (half-rate, 3600x2450) | DMR, YSF, NXDN, P25 Phase 2 | [US 8,359,197 B2](https://patents.google.com/patent/US8359197B2/en) "Half-rate vocoder" | **Active in the US until 2028-05-20** (adjusted expiration) |
+  | AMBE+2 (half-rate, 3600x2450) | DMR, YSF DN/V-D1, NXDN, P25 Phase 2 | [US 8,359,197 B2](https://patents.google.com/patent/US8359197B2/en) "Half-rate vocoder" | **Active in the US until 2028-05-20** (adjusted expiration) — **not shipped in SDRME_SDR** |
   | AMBE+2 | same | EP1465158B1 (Europe) | Expired March 2024 |
   | Transcoding | P25 interoperability | [US 7,634,399 B2](https://patents.google.com/patent/US7634399B2/en) | Expired |
 
@@ -139,29 +145,27 @@ cross-checked against these projects. SDRME_SDR's own GPL-3.0 licence is compati
 - **M17, FreeDV**: use Codec 2 and RADE, open-source codecs designed to be free of patent licensing (M17 voice is
   decoded by the same libcodec2 that ships for FreeDV).
 - **HD Radio / HDC**: HD Radio is a trademark of Xperi, which owns the HDC codec. nrsc5 decodes HDC without a licence
-  from Xperi; it is normally used for personal listening, and selling an HD Radio receiver needs Xperi's licence.
+  from Xperi; SDRME_SDR does not ship precompiled `libnrsc5` binaries. Users may supply their own build for personal listening; selling an HD Radio receiver needs Xperi's licence.
 - **TETRA codec**: ETSI's; see above.
 - **MP3**: the MP3 patents have expired.
 
 ## Source code of the GPL and LGPL parts
 
 These parts come from other projects, which publish their source code at no charge:
-- **nrsc5** (HD Radio): https://github.com/theori-io/nrsc5/tree/33f891201616a7c2d85a51c1beef651d475b5381. Its
-  `CMakeLists.txt` names the versions of the libraries linked into it, and the project includes its faad2 patch:
-  - faad2 2.11.2: https://github.com/knik0/faad2
-  - FFTW 3.3.10: https://www.fftw.org/
-  - libusb 1.0.27: https://github.com/libusb/libusb/releases/tag/v1.0.27
-  - rtl-sdr 2.0.2: https://gitea.osmocom.org/sdr/rtl-sdr
+- **nrsc5** (optional user-supplied HD Radio): https://github.com/theori-io/nrsc5 (`bridge/nrsc5/build_nrsc5.sh`, `bridge/nrsc5/nrsc5.py` wrapper). Not bundled in SDRME_SDR.
 - **RTL-SDR Blog driver**: https://github.com/rtlsdrblog/rtl-sdr-blog/releases (Linux: commit
   `81c394da3c97542734d16899d8b34c2fb62d76ba`).
 - **codec2** (FreeDV, M17): https://github.com/drowe67/codec2, commit `06d4c11e`.
-- **lamejs** (MP3): https://github.com/zhuker/lamejs.
+- **lamejs** (MP3): https://github.com/shijinyu/lamejs (`@breezystack/lamejs 1.2.7`, fork of `zhuker/lamejs`, based on LAME).
 - **Linux system libraries**: the Ubuntu 22.04 (jammy) source packages named above (`apt-get source <package>`).
 
 **SDRME_SDR's bridge**, the program that loads these libraries (all except lamejs), is published with every build script
 named on this page: https://github.com/luisnjusa/SDRME_SDR-Releases/tree/main/bridge. Each release tag there, from v0.2.98-alpha on, has the source of that version.
 
-The rest of SDRME_SDR, the app's screens and browser decoders, is a separate program. Its source code is not published yet.
+The rest of SDRME_SDR — the React/TypeScript screens, browser DSP decoders, and local server — is a separate program
+provided free for personal use while its source code remains private. It contains no third-party GPL code (its bundled
+npm packages are permissive MIT/ISC/BSD/Apache, plus `lamejs` LGPL-3.0 in its own replaceable Web Worker) and talks to
+the GPL-3.0 bridge only over local loopback WebSocket / HTTP connections.
 Questions about licences or source code: https://github.com/luisnjusa/SDRME_SDR-Releases/issues.
 
 ## Keeping this list current
