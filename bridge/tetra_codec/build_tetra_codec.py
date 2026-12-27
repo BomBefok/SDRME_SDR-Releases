@@ -230,8 +230,12 @@ def compile_prog(cc, src, files, prog):
     cmd += [os.path.join(src, f) for f in files] + ["-o", out]
     if os.name != "nt":
         cmd.append("-lm")
+    env = os.environ.copy()
+    if os.path.isabs(cc[0]):
+        cc_dir = os.path.dirname(cc[0])
+        env["PATH"] = cc_dir + os.pathsep + env.get("PATH", "")
     log(f"Compiling {prog}{EXE} ...")
-    res = subprocess.run(cmd, capture_output=True, text=True)
+    res = subprocess.run(cmd, capture_output=True, text=True, env=env)
     if res.returncode != 0:
         print(res.stdout + res.stderr, file=sys.stderr)
         fail(f"{prog} failed to compile (see compiler output above).")

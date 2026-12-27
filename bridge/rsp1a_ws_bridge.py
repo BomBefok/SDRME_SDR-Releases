@@ -194,7 +194,7 @@ except Exception as _cat_err:  # pragma: no cover
     HAS_CAT = False
     print(f"[RSP1A Bridge] CAT control unavailable: {_cat_err}", file=sys.stderr)
 
-# [2026-12-11T06:00:00Z] HD Radio (NRSC-5) through the bundled nrsc5 library (bridge/nrsc5/)
+# [2026-12-11T06:00:00Z] HD Radio (NRSC-5) using optional external user-supplied libnrsc5 (bridge/nrsc5/)
 try:
     import hd_radio as _hd
     HAS_HD = True
@@ -215,6 +215,19 @@ except Exception as _adsb_err:  # pragma: no cover
         _adsb = None
         HAS_ADSB = False
         print(f"[RSP1A Bridge] ADS-B unavailable: {_adsb_err}", file=sys.stderr)
+
+# Optional external user-supplied AMBE+2 vocoder loader (bridge/ambe2_codec.py; ships no AMBE+2 code/binaries)
+try:
+    import ambe2_codec as _ambe2
+    HAS_AMBE2 = True
+except Exception as _ambe2_err:  # pragma: no cover
+    try:
+        from bridge import ambe2_codec as _ambe2  # type: ignore
+        HAS_AMBE2 = True
+    except Exception:
+        _ambe2 = None
+        HAS_AMBE2 = False
+        print(f"[RSP1A Bridge] AMBE+2 loader unavailable: {_ambe2_err}", file=sys.stderr)
 
 # [2026-12-14T21:15:00Z] rtl-sdr-support: Native ctypes RTL-SDR Blog V3 / V4 driver
 HAS_RTLSDR = False
@@ -4412,6 +4425,24 @@ async def run_server(args):
     tstat = tetra.status()
     print(f"[RSP1A Bridge] TETRA codec: {tstat['state']} ({tstat['message']})", flush=True)
 
+    # Optional external user-supplied AMBE+2 vocoder (not shipped due to US 8,359,197 B2)
+    def _send_ambe2_pcm(pcm_bytes):
+        msg = json.dumps({"type": "ambe2_pcm", "pcm": base64.b64encode(pcm_bytes).decode("ascii")})
+        ctrl._broadcast_bytes(msg)
+
+    ambe2_dir = args.ambe2_codec_dir or os.environ.get("SDRME_AMBE2_CODEC_DIR") or os.path.join(
+        os.path.dirname(os.path.abspath(__file__)), "ambe2_codec", "bin"
+    )
+    ambe2 = _ambe2.Ambe2CodecPipeline(ambe2_dir, _send_ambe2_pcm) if HAS_AMBE2 else None
+
+    def _ambe2_status():
+        if ambe2:
+            return ambe2.status()
+        return {"state": "missing", "message": "External AMBE+2 loader unavailable", "path": "", "dir": ambe2_dir}
+
+    astat = _ambe2_status()
+    print(f"[RSP1A Bridge] AMBE+2 codec: {astat['state']} ({astat['message']})", flush=True)
+
     # [2026-12-10T05:30:00Z] CAT control: programs set SDRME's frequency/mode, SDRME tuning updates them
     def _send_cat_set(freq_hz, app_mode, source):
         payload = {"type": "cat_set", "freq": int(freq_hz), "source": source}
@@ -4502,6 +4533,7 @@ async def run_server(args):
             "protocol": "dual_spc2_iqdc_v3",
             "format": "int16",
             "tetra_codec": tetra.status(),
+            "ambe2_codec": _ambe2_status(),
             "max_aux_vfos": MAX_AUX_VFOS,
             "hd_radio": {k: v for k, v in _hd_status().items() if k in ("state", "available", "version", "message")},
             **ctrl.get_hw_status_fields(),
@@ -4509,6 +4541,7 @@ async def run_server(args):
         await ws.send(json.dumps(_hd_status()))
         await ws.send(json.dumps(_adsb_state()))
         await ws.send(json.dumps({"type": "tetra_codec", **tetra.status()}))
+        await ws.send(json.dumps({"type": "ambe2_codec", **_ambe2_status()}))
         await ws.send(await asyncio.to_thread(_cat_ports_msg))
         if cat:
             await ws.send(json.dumps({"type": "cat_status", **cat.status()}))
@@ -4519,9 +4552,23 @@ async def run_server(args):
                     if str(cmd.get("cmd", "")).startswith("tetra_"):
                         tetra.handle(cmd)
                         continue
+                    if str(cmd.get("cmd", "")).startswith("ambe2_"):
+                        if ambe2:
+                            updated = ambe2.handle(cmd)
+                            if updated is not None:
+                                ctrl._broadcast_bytes(json.dumps({"type": "ambe2_codec", **updated}))
+                        elif cmd.get("cmd") == "ambe2_reload":
+                            await ws.send(json.dumps({"type": "ambe2_codec", **_ambe2_status()}))
+                        continue
                     if cmd.get("cmd") == "hd_config":
                         if hd:
                             hd.configure(cmd)
+                        else:
+                            await ws.send(json.dumps(_hd_status()))
+                        continue
+                    if cmd.get("cmd") == "hd_reload":
+                        if hd:
+                            hd.reload(cmd.get("path"))
                         else:
                             await ws.send(json.dumps(_hd_status()))
                         continue
@@ -4601,6 +4648,11 @@ def main():
         "--tetra-codec-dir",
         default=None,
         help="Folder holding the built ETSI TETRA cdecoder/sdecoder (default: bridge/tetra_codec/bin)",
+    )
+    parser.add_argument(
+        "--ambe2-codec-dir",
+        default=None,
+        help="Folder holding an optional user-supplied mbelib/mbelib-neo shared library (default: bridge/ambe2_codec/bin)",
     )
     parser.add_argument(
         "--cat-host",

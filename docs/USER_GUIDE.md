@@ -1,6 +1,6 @@
 # SDRMe Spectrum — Beginner's User Manual
 
-Welcome to **SDRMe Spectrum** (`SDRME_SDR`, version **0.2.102-alpha**)!
+Welcome to **SDRMe Spectrum** (`SDRME_SDR`, version **0.2.103-alpha**)!
 
 Whether this is your very first Software Defined Radio (SDR) or you have been listening to the airwaves for years, this manual walks you through everything in plain, everyday language. You can read it right inside the app (**Settings > Help** or press **F1**), view it on GitHub, or click **Print / Save PDF** at the top of the Help screen to keep a printable copy by your desk.
 
@@ -145,8 +145,8 @@ Use the illuminated **Mode pills** right underneath the frequency display:
 
 | Pill | Best for | Good to know |
 |---|---|---|
-| **WFM** | Local FM music & news (`88–108 MHz`) | Decodes stereo sound, station/song text (**RDS**), and digital **HD Radio** (**HD1–HD4** buttons next to the dial light up automatically on HD stations). |
-| **AM** | Local AM broadcast (`MW`), international shortwave, and **Airband** (`108–137 MHz`) | Click the bright center spike on the waterfall. On AM/MW stations broadcasting IBOC digital sidebands, **HD AM CH** buttons (`HD1`–`HD4`) light up automatically. Turn on **SW Schedule** to see shortwave broadcaster names! |
+| **WFM** | Local FM music & news (`88–108 MHz`) | Decodes stereo sound, station/song text (**RDS**), and optional digital **HD Radio** (**HD1–HD4** buttons; requires external `libnrsc5`, see [Installing External Codecs](#installing-external-codecs-ambe2-hd-radio--tetra)). |
+| **AM** | Local AM broadcast (`MW`), international shortwave, and **Airband** (`108–137 MHz`) | Click the bright center spike on the waterfall. On AM/MW stations broadcasting IBOC digital sidebands, **HD AM CH** buttons (`HD1`–`HD4`) appear (requires optional external `libnrsc5`, see [Installing External Codecs](#installing-external-codecs-ambe2-hd-radio--tetra)). Turn on **SW Schedule** to see shortwave broadcaster names! |
 | **NFM** | Local ham repeaters (`2m`, `1.25m`, `70cm`), NOAA weather (`162.4–162.55 MHz`), walkie-talkies (FRS/GMRS), marine & rail | Quick passband presets (`6.25`–`25 kHz`), automatic **CTCSS / PL tone scanner** display on VHF/UHF ham and GMRS channels, and **Auto** squelch so hiss goes quiet between transmissions. |
 | **LSB** | Amateur radio voice on lower shortwave bands (`160m`, `80m`, `40m` — below `10 MHz`) | If voices sound like Donald Duck or Darth Vader, nudge the dial slowly by `100 Hz` or switch between **LSB** and **USB**. |
 | **USB** | Amateur radio voice on upper shortwave bands (`20m`–`10m` — `10 MHz` and above), maritime/utility, and digital modes | Also used for **FT8 / FT4 / WSPR** and **DRM** (Wide USB). |
@@ -400,19 +400,14 @@ Select **Digital > ALE** and pick a channel from the preset dropdown (or tune an
 ### Digital Voice & Pagers
 Click the **Digital** pill under the frequency display to reveal all built-in digital decoders:
 - **P25** (Public safety) — Leave modulation on **Auto** (handles both C4FM and LSM simulcast automatically) and leave **Auto-follow CC** on to automatically follow trunked voice calls across Phase 1 and Phase 2 channels.
-- **DMR, YSF (Yaesu Fusion), NXDN, D-STAR, M17, FreeDV** — Tune to a digital voice repeater, hotspot, or HF FreeDV channel and listen directly. Callsigns, talkgroups, and IDs appear in the status strip underneath the dial.
+- **D-STAR, M17, FreeDV, P25 Phase 1 & YSF VW** — Built-in voice decoding works out of the box (expired or open, patent-free codecs). Callsigns, talkgroups, and IDs appear in the status strip underneath the dial.
 - **FreeDV on HF** — Try **14.236 MHz** or **7.174 MHz**, always USB. Leave **FreeDV mode** on **Auto**: it finds RADE V2 (what FreeDV 3.0 stations send), RADE V1, 700D, 700E and 1600. The station's callsign appears in **Heard** after 5 to 10 seconds in RADE V2, or at the end of an over in RADE V1.
 - **POCSAG** — Decodes local pager traffic into the scrollable **POCSAG Pages** log.
-- **TETRA** — Decodes control channels and calls; to hear clear TETRA voice in the Windows desktop app, run **Help > Install TETRA codec...** once (see below).
+- **TETRA** — Decodes control channels and calls; to hear clear TETRA voice, click **Setup / Install…** in the TETRA banner (or see [TETRA voice in the desktop app](#tetra-voice-in-the-desktop-app) below).
+- **DMR, YSF (DN / V-D1), NXDN & P25 Phase 2** — Sync, metadata, and trunk following work built-in; AMBE+2 voice uses an optional external user-supplied `mbelib` library. Click **Setup / Install…** in the mode banner or see [Installing External Codecs](#installing-external-codecs-ambe2-hd-radio--tetra).
 
 ### TETRA voice in the desktop app
-The TETRA speech codec cannot be included in the installer, so the app builds it on your PC, once:
-1. Install a free C compiler. In PowerShell, run `winget install BrechtSanders.WinLibs.POSIX.UCRT`, then close SDRMe Spectrum and start it again.
-2. Choose **Help > Install TETRA codec... > Start**. A window downloads and builds the codec and ends with `Self-test OK` and `Done`.
-3. If the download fails, open the link shown in the window in your browser, save the zip file to your **Downloads** folder and run step 2 again.
-4. Click **Disconnect**, then **Connect**. In TETRA mode the status strip shows `Codec ETSI ready`.
-
-Only calls that are not encrypted can be heard.
+See [Installing External Codecs (AMBE+2, HD Radio & TETRA)](#installing-external-codecs-ambe2-hd-radio--tetra) below for the full step-by-step instructions covering **TETRA**, **AMBE+2**, and **HD Radio (`libnrsc5`)** — or click **Setup / Install…** right in the amber banner when you select the mode.
 
 ### Live Voice Transcription & Offline Translation
 Want live closed-captions for voice channels (or offline translation from English, Spanish, French, German, Portuguese, and 20+ other languages)?
@@ -554,9 +549,53 @@ Click **Settings** in the top bar (gear icon) to customize how SDRMe Spectrum lo
 
 ---
 
+## Installing External Codecs (AMBE+2, HD Radio & TETRA)
+
+For licensing and patent reasons, SDRMe Spectrum does **not** bundle **AMBE+2**, **HD Radio (`libnrsc5`)**, or the **ETSI TETRA** speech codec. Whenever you select one of those modes without its codec installed, an amber/rose banner appears directly below the frequency display with a **Setup / Install…** button that opens the guided **External Codecs Setup** dialog (also available under **Settings > Licences > External Codecs Setup…**). It works in both the desktop app and `npm run dev`.
+
+### AMBE+2 Vocoder (DMR, YSF, NXDN, P25 Phase 2)
+
+Due to DVSI's US patent **US 8,359,197 B2** (listed as active in the US until **20 May 2028**), **SDRMe Spectrum does not ship an AMBE+2 voice decoder**.
+
+- **What always works built-in:** RF demodulation, sync, Color Code, Timeslot, Talkgroup, Source ID, Callsign, RAN, P25 Phase 2 trunk following, **P25 Phase 1 (IMBE)** voice, **D-Star (original AMBE 3600x2400)** voice, **YSF Voice FR (VW)** voice, **M17 (Codec 2)** voice, and **FreeDV (Codec 2 / RADE)** voice.
+- **Option 1 — Guided 1-click build (Windows / Linux / macOS, if permitted in your jurisdiction):**
+  1. Click **Setup / Install…** in the `DMR` / `YSF` / `NXDN` / `P25` banner → **AMBE+2** tab. (Desktop app shortcut: **Help > External AMBE+2 Vocoder...**.)
+  2. If Step 1 (**Free C Compiler**) is not ready yet, click **Install Free C Compiler** on Windows (installs **WinLibs GCC** automatically in ~1–2 min with no reboot), or copy the one-line command shown for Linux/macOS. *(If WinGet is unavailable on Windows, use the **Download WinLibs…** link shown in Step 1.)*
+  3. Click **Build AMBE+2** — it compiles `libmbe` locally (~1–2 min) and reloads automatically in the bridge when finished.
+  - *(Manual option: expand **Advanced / Manual commands** in the dialog if you prefer `winget install BrechtSanders.WinLibs.POSIX.UCRT`.)*
+- **Option 2 — Use an existing compiled library:**
+  - Obtain or compile [`mbelib`](https://github.com/szechyjs/mbelib) (or `mbelib-neo`) yourself into `libmbe.dll` / `libmbe.so`, then click **Select mbelib DLL…** in the mode panel (or **Setup / Install…** → **AMBE+2** → **Select libmbe DLL…**).
+  - Or switch **Digital Audio** to **Raw** to route discriminator audio to external software.
+
+### HD Radio (FM & AM/MW — `libnrsc5`)
+
+**HD Radio** and the **HDC** audio codec are owned by **Xperi**. Because `nrsc5` (GPL-3.0-or-later) decodes HDC without an Xperi licence, SDRMe Spectrum does not bundle precompiled `libnrsc5` binaries. Analog FM and AM reception always work built-in.
+
+1. Switch on **HD ON** in `WFM` or `AM` and click **Setup / Install…** in the rose banner → **HD Radio (`libnrsc5`)** tab.
+2. *(Windows, one time)* If **Windows Build Tools (MSYS2)** is not detected yet, click **Install Build Tools (MSYS2)** — installs like a normal Windows program (**no reboot, no BIOS virtualization, no Linux password**).
+3. Click **Build HD Radio** — it builds a standalone `libnrsc5.dll` (or native `.so` on Linux, opening a visible terminal with clear prerequisite checks). **First-time build takes about 3–6 minutes on Windows (MSYS2)** using prebuilt FFTW (5–15 min via WSL fallback or native Linux). Please be patient and **do not close the window** until it says `Done!` — it reloads automatically when finished, and you only ever need to do this once.
+   - *(Already have a compiled `libnrsc5.dll` / `libnrsc5.so`? Click **Select DLL…** instead.)*
+   - Desktop menu shortcut: **Help > External HD Radio (nrsc5)...**.
+   - Expand **Advanced / Manual commands** inside the dialog if you prefer to run the commands yourself.
+
+### TETRA Voice (ETSI EN 300 395-2)
+
+ETSI's reference speech codec licence does not allow redistribution, so it is built once on your own PC. Control channels, slot maps, call tracking, and encryption detection work built-in; only clear (unencrypted) calls can be heard.
+
+1. Click **Setup / Install…** in the `TETRA` banner → **TETRA** tab (desktop menu shortcut: **Help > Install TETRA codec...**).
+2. If Step 1 (**Free C Compiler**) is not ready yet, click **Install Free C Compiler** on Windows (installs **WinLibs GCC** automatically in ~1–2 min with no reboot), or copy the one-line command shown for Linux/macOS. *(If WinGet is unavailable on Windows, use the **Download WinLibs…** link shown in Step 1.)*
+3. Click **Build TETRA**.
+   - If the automatic download fails, download the [ETSI EN 300 395-2 zip](https://www.etsi.org/deliver/etsi_en/300300_300399/30039502/01.03.01_60/en_30039502v010301p0.zip) in your browser, save it to your **Downloads** folder, and click **Build TETRA** again.
+4. Once the terminal prints `Self-test OK`, click **Disconnect**, then **Connect**. The TETRA strip updates to `Codec ETSI ready`.
+   - *(Manual option: expand **Advanced / Manual download & compiler command** in the dialog if you prefer `winget install BrechtSanders.WinLibs.POSIX.UCRT`.)*
+
+---
+
 ## Licence & Getting Help
 
-**SDRMe Spectrum (`SDRME_SDR`)** is free software under the **GNU General Public License v3.0 or later**. The source code of its bridge, the program that connects to the radio, is on [GitHub](https://github.com/luisnjusa/SDRME_SDR-Releases/tree/main/bridge); the rest is not published yet. **Third-party notices** in **Settings > Licences** says where to get the source code of the other GPL parts. Open **Settings > Licences** (desktop app: **Help > Licences and Credits**) to view every open-source library and credit.
+The **SDRME_SDR Hardware Bridge** (`bridge/`) is free software under the **GNU General Public License v3.0 or later** (`LICENSE`), with its full source code on [GitHub](https://github.com/luisnjusa/SDRME_SDR-Releases/tree/main/bridge). The **SDRMe Spectrum app** (UI, browser decoders, and local server) is a separate program provided free for personal use while its source code remains private (`LICENSE-APP.txt`); it contains no third-party GPL code and communicates with the bridge only over local loopback connections.
+
+None of **ETSI TETRA**, **AMBE+2** (`3600x2450`), or precompiled **HD Radio (`libnrsc5`)** are shipped in SDRME_SDR. You may supply your own external `libmbe` DLL / `.so` (**Help > External AMBE+2 Vocoder...**) or `libnrsc5` DLL / `.so` (**Help > External HD Radio (nrsc5)...**, or build it with `bridge/nrsc5/build_nrsc5.sh`) and select it from the matching panel. Map backgrounds on the ADS-B Radar and HFDL Global Map use **CARTO Dark Matter** tiles (`© OpenStreetMap contributors © CARTO`, non-commercial terms). **Third-party notices** in **Settings > Licences** (desktop app: **Help > Licences and Credits**) lists every open-source library, online data service, map attribution, and patent note.
 
 **New versions:** the app looks for one at every start and every hour, and shows an **Update** button in the top bar. To look at once, click **Check for Updates** in **Settings > About**.
 

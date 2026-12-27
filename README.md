@@ -10,7 +10,7 @@
 
 <p align="center">
   <a href="https://github.com/luisnjusa/SDRME_SDR-Releases/releases">
-    <img src="https://img.shields.io/badge/Download-Latest%20Release%20(v0.2.102--alpha)-0284c7?style=for-the-badge&logo=github" alt="Download Latest Release" />
+    <img src="https://img.shields.io/badge/Download-Latest%20Release%20(v0.2.103--alpha)-0284c7?style=for-the-badge&logo=github" alt="Download Latest Release" />
   </a>
   <a href="docs/USER_GUIDE.md">
     <img src="https://img.shields.io/badge/Read-Beginner's%20User%20Manual-059669?style=for-the-badge&logo=readthedocs&logoColor=white" alt="Beginner's User Manual" />
@@ -28,13 +28,14 @@
 
 <p align="center">
   <img src="https://img.shields.io/badge/Windows-10%20%2F%2011%20(x64)-0078D6?style=flat-square&logo=windows&logoColor=white" alt="Windows 10/11 x64" />
+  <img src="https://img.shields.io/badge/Linux-AppImage%20%7C%20.deb%20(x86__64)-FCC624?style=flat-square&logo=linux&logoColor=black" alt="Linux AppImage and .deb (x86_64)" />
   <img src="https://img.shields.io/badge/SDRplay-RSP1A%20%7C%20RSP2%20%7C%20RSPdx%20%7C%20RSPduo-1e40af?style=flat-square" alt="SDRplay RSP1A, RSP2, RSPdx and RSPduo" />
   <img src="https://img.shields.io/badge/RTL--SDR-Blog%20V3%20%7C%20V4-047857?style=flat-square" alt="RTL-SDR Blog V3 and V4" />
 </p>
 
 ---
 
-**SDRMe Spectrum (`SDRME_SDR`)** turns your **SDRplay RSP1A / RSPdx**, **RTL-SDR Blog V3 / V4** or **Airspy HF+ / R2 / Mini** into a full-featured tabletop communications receiver — with a 60 FPS GPU waterfall, 20 one-click RF bands, `Ctrl+Z` frequency history, built-in **FT8 / FT4 / WSPR** (+ GridTracker 2, PSK Reporter & WSPRnet), **HD Radio**, **P25 / DMR / YSF / M17 / FreeDV** digital voice, AI noise filters, and offline Whisper voice transcription.
+**SDRMe Spectrum (`SDRME_SDR`)** turns your **SDRplay RSP1A / RSPdx**, **RTL-SDR Blog V3 / V4** or **Airspy HF+ / R2 / Mini** into a full-featured tabletop communications receiver — with a 60 FPS GPU waterfall, 20 one-click RF bands, `Ctrl+Z` frequency history, built-in **FT8 / FT4 / WSPR** (+ GridTracker 2, PSK Reporter & WSPRnet), **P25 Phase 1 / D-STAR / M17 / FreeDV** voice, **optional external codecs** (**AMBE+2**, **HD Radio `libnrsc5`**, **ETSI TETRA** via a guided 1-click setup wizard), AI noise filters, and offline Whisper voice transcription.
 
 <p align="center">
   <img src="docs/guide/snap-main-overview.png" alt="SDRMe Spectrum Main Screen" width="96%" />
@@ -48,7 +49,8 @@ Grab the latest standalone desktop installer from the **[Releases page](https://
 
 | Platform | Download | How to Install |
 |---|---|---|
-| **Windows 10 / 11 (64-bit)** | `SDRME_SDR-Setup-0.2.102-alpha-x64.exe` | Run the installer (click *More info → Run anyway* if SmartScreen prompts). |
+| **Windows 10 / 11 (64-bit)** | `SDRME_SDR-Setup-0.2.103-alpha-x64.exe` | Run the installer (click *More info → Run anyway* if SmartScreen prompts). |
+| **Linux (64-bit / x86_64)** | `SDRME_SDR-0.2.103-alpha-linux-x86_64.AppImage` / `.deb` | Make the AppImage executable and run it, or install the `.deb` package on Ubuntu / Debian / Mint. |
 
 ### Minimum & Recommended PC Requirements
 
@@ -64,7 +66,7 @@ Grab the latest standalone desktop installer from the **[Releases page](https://
 <details>
 <summary><strong>One-time radio USB driver checklist (click to expand)</strong></summary>
 
-- **Windows — SDRplay RSP1A / RSP2 / RSPdx / RSPduo**: Install the free [SDRplay API](https://www.sdrplay.com/api/) (v3.07 or newer). If you already use SDRuno, SDRconnect, or SDR-Console, you already have it.
+- **Windows — SDRplay RSP1A / RSP2 / RSPdx / RSPduo**: Install the free [SDRplay API](https://www.sdrplay.com/api/) (v3.07 or newer). If you already use SDRuno or SDRconnect, you already have it.
 - **Windows — RTL-SDR Blog V3 / V4**: Install the **WinUSB** driver on `Bulk-In, Interface (Interface 0)` using [Zadig](https://zadig.akeo.ie/).
 
 </details>
@@ -100,7 +102,7 @@ After clicking **Connect** under **Signal Source → SDR Live**, an **Antenna** 
   <tr>
     <td width="50%" valign="top">
       <img src="docs/guide/snap-freq-manager.png" alt="Frequency Manager" width="100%" />
-      <p align="center"><strong>Frequency Manager &amp; Banks 1–9</strong><br/>Station manager in its own window with spectrum markers and full SDR-Console XML import/export.</p>
+      <p align="center"><strong>Frequency Manager &amp; Banks 1–9</strong><br/>Station manager in its own window with spectrum markers and XML and RadioReference / RepeaterBook CSV import/export.</p>
     </td>
     <td width="50%" valign="top">
       <img src="docs/guide/snap-settings-appearance.png" alt="Themes and S-Meters" width="100%" />
@@ -114,7 +116,8 @@ After clicking **Connect** under **Signal Source → SDR Live**, an **Antenna** 
 ## Highlights at a Glance
 
 - **Spectrum & Waterfall** — 60 FPS WebGL2 GPU waterfall, **3D Spectrum** view, deep zoom down to `500 Hz`, Peak Hold, custom palettes, and UTC/Local time stamps.
-- **All-Mode Reception** — AM (**+ AM/MW HD Radio**), NFM, WFM (Stereo + RDS + **FM HD Radio HD1–HD8**), LSB, USB, **ADS-B 1090 MHz Aircraft Radar**, **HFDL (ARINC 635) Global Map + Google Earth KML**, **2G ALE**, **Viterbi CW Morse**, **RTTY**, **NAVTEX**, **Maritime DSC (ITU-R M.493)**, **PSK31**, **FreeDV**, **M17**, **P25 Phase 1 & 2** (auto C4FM/LSM + trunk following), **DMR**, **YSF**, **NXDN**, **D-STAR**, **TETRA**, and **POCSAG**, plus live **CTCSS / PL tone** display on NFM repeaters and an HF **Signal Identifier** (STANAG, HFDL, Link-11, CODAR, OTHR, WEFAX, SITOR/NAVTEX and more).
+- **All-Mode Reception** — AM, NFM, WFM (Stereo + RDS), LSB, USB, **ADS-B 1090 MHz Aircraft Radar**, **HFDL (ARINC 635) Global Map + Google Earth KML** (**CARTO Dark Matter** maps, *© OpenStreetMap contributors © CARTO*), **2G ALE**, **Viterbi CW Morse**, **RTTY**, **NAVTEX**, **Maritime DSC (ITU-R M.493)**, **PSK31**, **FreeDV** (Codec 2 / RADE), **M17** (Codec 2), **P25 Phase 1** (IMBE), **YSF VW** (IMBE), **D-STAR** (original AMBE), and **POCSAG**, plus live **CTCSS / PL tone** display on NFM repeaters and an HF **Signal Identifier** (STANAG, HFDL, Link-11, CODAR, OTHR, WEFAX, SITOR/NAVTEX and more).
+- **Optional External Codecs (Not Bundled)** — For licensing and patent reasons, **AMBE+2** (`DMR`, `YSF DN/V-D1`, `NXDN`, `P25 Phase 2`; DVSI US patent `US 8,359,197 B2`, active in the US until **20 May 2028**), **HD Radio (`libnrsc5`, Xperi HDC)**, and **ETSI TETRA** are **not** bundled. Click **Setup / Install…** on the banner when selecting those modes to install them locally in 1 click via the guided **External Codecs Setup** wizard (Windows uses **MSYS2 UCRT64** / **WinLibs** — no WSL or reboot required). Sync, metadata, and trunk following always work built-in.
 - **Pictures: SSTV & WEFAX** — 20 SSTV modes and HF weather charts, drawn line by line, straightened and saved automatically, with a weak-signal detector that keeps thin chart lines, and Doppler correction for FM satellites.
 - **Multi-Monitor** — Open decoded text, FT8/FT4, transcription, pictures, the Frequency Manager and the shortwave schedule in their own windows, on any monitor, with a see-through slider.
 - **Airspy & Upconverters** — Airspy HF+ / R2 / Mini on USB, and a frequency offset for the Ham It Up and SpyVerter. *(Airspy is tested with simulated radios only so far; reports are welcome.)*
@@ -130,7 +133,7 @@ After clicking **Connect** under **Signal Source → SDR Live**, an **Antenna** 
 - 📖 **[Beginner's Illustrated User Manual](docs/USER_GUIDE.md)** — plain-language guide with custom SVG diagrams, screenshots, keyboard shortcuts, glossary, and troubleshooting *(also built into the app under **Settings > Help** or **F1**, with **Print / Save PDF**)*.
 - 📝 **[Release Notes](RELEASE_NOTES.md)** — full changelog for every version.
 - 🗺️ **[Roadmap](docs/ROADMAP.md)** — what works today and what is planned.
-- ⚖️ **[Licence (GPL-3.0)](LICENSE)** and **[third-party notices](THIRD_PARTY_NOTICES.md)** — every part the app uses, with the [full licence texts](licenses/).
+- ⚖️ **[Bridge Licence (GPL-3.0)](LICENSE)**, **[App Licence (Personal Use)](LICENSE-APP.txt)**, and **[third-party notices](THIRD_PARTY_NOTICES.md)** — every part the app uses, with the [full licence texts](licenses/).
 - 🔧 **[Bridge source code](bridge/README.md)** — the program that connects the app to your radio, with its build steps (GPL-3.0).
 - 💬 **[Community Discussions](https://github.com/luisnjusa/SDRME_SDR-Releases/discussions)** — general feedback, questions, setup tips, and reception reports.
 - 🐛 **[Report a Bug](https://github.com/luisnjusa/SDRME_SDR-Releases/issues/new?template=bug_report.md)** or 💡 **[Request a Feature](https://github.com/luisnjusa/SDRME_SDR-Releases/issues/new?template=feature_request.md)** — feedback from testing is always welcome!
@@ -140,6 +143,8 @@ After clicking **Connect** under **Signal Source → SDR Live**, an **Antenna** 
 ## Support the Project
 
 Independent IT professional with a love for radio and telecommunications. If **SDRMe Spectrum** is useful at your station, your contribution helps me continue building and improving it. Thank you!
+
+*Voluntary donations support hobby development only — they are not a purchase, subscription, or software/patent licence.*
 
 <p>
   <a href="https://www.paypal.com/donate/?business=TBENEEKDSCDQE&amp;amount=15&amp;no_recurring=0&amp;item_name=Independent+IT+professional+with+a+love+for+radio+and+telecommunications.+Your+contribution+helps+me+continue+my+work.+Thanks%21&amp;currency_code=USD">

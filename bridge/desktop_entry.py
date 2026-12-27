@@ -44,6 +44,8 @@ def self_test():
     import websockets
 
     import airspy_driver
+    import ambe2_codec  # noqa: F401
+    import build_ambe2_codec  # noqa: F401
     import build_tetra_codec  # noqa: F401
     import cat_control  # noqa: F401
     import hd_radio
@@ -92,9 +94,7 @@ def self_test():
     }))
     # [2026-12-16T21:30:00Z] Original: Windows only (sys.platform == "win32"); CI on Linux sets SDRME_REQUIRE_NATIVE_LIBS=1
     strict = sys.platform == "win32" or os.environ.get("SDRME_REQUIRE_NATIVE_LIBS") == "1"
-    if not hd["available"] and strict:
-        print("HD Radio library missing: " + hd["error"], file=sys.stderr)
-        sys.exit(1)
+    # HD Radio (libnrsc5) is external / user-supplied (not bundled), so a missing library must not fail self-test.
     if strict and not (fdv["codec2"] and fdv["rade"]):
         print(f"FreeDV libraries missing: {fdv['codec2Error'] or ''} {fdv['radeError'] or ''}", file=sys.stderr)
         sys.exit(1)
@@ -136,6 +136,11 @@ def run():
         import build_tetra_codec  # bridge/tetra_codec is on PyInstaller's search path (desktop/build_bridge.py)
 
         build_tetra_codec.main(sys.argv[2:])
+        return
+    if len(sys.argv) > 1 and sys.argv[1] == "build-ambe2-codec":
+        import build_ambe2_codec  # bridge/ambe2_codec is on PyInstaller's search path (desktop/build_bridge.py)
+
+        build_ambe2_codec.main(sys.argv[2:])
         return
     import rsp1a_ws_bridge
 

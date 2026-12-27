@@ -6,9 +6,8 @@ PyInstaller, so the SDRME_SDR desktop app runs without a Python install.
 Changelog (UTC):
 - 2026-12-10T20:30:00Z: Created (v0.2.36-alpha). One-folder build (not one-file: a one-file exe unpacks itself on
   every start and runs as two processes, which makes Disconnect / quit leave a process behind).
-- 2026-12-11T06:00:00Z: HD Radio (v0.2.42-alpha): bundles bridge/hd_radio.py, nrsc5's Python wrapper and the
-  library bridge/nrsc5/win64/libnrsc5.dll (as _internal/nrsc5/libnrsc5.dll); the self-test fails the build when the
-  frozen bridge cannot load it.
+- 2026-12-27: HD Radio (nrsc5) moved to external user-supplied model — libnrsc5 is no longer bundled in the frozen
+  bridge (only the pure-Python ctypes wrapper nrsc5.py is kept so users can load their own libnrsc5 DLL / .so).
 - 2026-12-14T21:10:00Z: RTL-SDR V3/V4 support (branch rtl-sdr-support): bundles bridge/rtlsdr_driver.py and any
   x64 RTL-SDR Blog DLLs placed in bridge/rtlsdr/win64/ into _internal/rtlsdr/.
 - 2026-12-16T00:20:00Z: FreeDV decoder (v0.2.65-alpha): bundles bridge/freedv_server.py, bridge/freedv/freedv_libs.py,
@@ -53,6 +52,7 @@ def main():
         "--specpath", os.path.join(BUILD, "pyinstaller"),
         "--paths", BRIDGE,
         "--paths", os.path.join(BRIDGE, "tetra_codec"),
+        "--paths", os.path.join(BRIDGE, "ambe2_codec"),
         "--paths", os.path.join(BRIDGE, "nrsc5"),
         "--paths", os.path.join(BRIDGE, "freedv"),
         "--paths", os.path.join(BRIDGE, "wsjtx"),
@@ -65,6 +65,8 @@ def main():
         "--hidden-import", "airspy_driver",
         "--hidden-import", "rf_tools",
         "--hidden-import", "build_tetra_codec",
+        "--hidden-import", "ambe2_codec",
+        "--hidden-import", "build_ambe2_codec",
         "--hidden-import", "freedv_server",
         "--hidden-import", "freedv_libs",
         "--hidden-import", "rade_text",
@@ -88,19 +90,15 @@ def main():
         "--exclude-module", "matplotlib",
         "--exclude-module", "scipy",
     ]
-    # HD Radio decoder library (GPL-3.0, see bridge/nrsc5/README.md); Windows build committed, other OSes built locally
+    # HD Radio (nrsc5) is external / user-supplied (not bundled in installers).
+    # Pure-Python ctypes wrapper nrsc5.py is included via --paths / --hidden-import above;
+    # keep README.md + LICENSE-nrsc5.txt so Help > External HD Radio (nrsc5)... can reference them.
     plat = "win64" if os.name == "nt" else ("macos" if sys.platform == "darwin" else "linux64")
-    lib_name = {"win64": "libnrsc5.dll", "macos": "libnrsc5.dylib", "linux64": "libnrsc5.so"}[plat]
-    lib = os.path.join(BRIDGE, "nrsc5", plat, lib_name)
-    if os.path.isfile(lib):
-        cmd += ["--add-binary", f"{lib}{os.pathsep}nrsc5"]
-        for extra in ("LICENSE-nrsc5.txt", "README.md"):
-            cmd += ["--add-data", f"{os.path.join(BRIDGE, 'nrsc5', extra)}{os.pathsep}nrsc5"]
-        cmd += ["--add-data", f"{os.path.join(LICENSES, 'GPL-3.0.txt')}{os.pathsep}nrsc5"]
-    elif os.name == "nt":
-        sys.exit(f"[build_bridge] {lib} is missing: git pull, or rebuild it with bridge/nrsc5/build_nrsc5.sh")
-    else:
-        print(f"[build_bridge] {lib} not found: this build has no HD Radio (bridge/nrsc5/build_nrsc5.sh --native)")
+    for extra in ("LICENSE-nrsc5.txt", "README.md"):
+        extra_path = os.path.join(BRIDGE, "nrsc5", extra)
+        if os.path.isfile(extra_path):
+            cmd += ["--add-data", f"{extra_path}{os.pathsep}nrsc5"]
+    print("[build_bridge] HD Radio (nrsc5): external user-supplied library (not bundled)")
 
     # RTL-SDR Blog V3/V4 native driver library (optional; CI downloads via bridge/rtlsdr/fetch_rtlsdr_dll.py)
     rtlsdr_dir = os.path.join(BRIDGE, "rtlsdr", plat)
@@ -111,6 +109,9 @@ def main():
             if fname.lower().endswith(rtlsdr_ext) or ".so." in fname.lower():
                 cmd += ["--add-binary", f"{os.path.join(rtlsdr_dir, fname)}{os.pathsep}rtlsdr"]
                 rtlsdr_bundled += 1
+    rtlsdr_tag = os.path.join(rtlsdr_dir, "RELEASE_TAG.txt")
+    if rtlsdr_bundled > 0 and os.path.isfile(rtlsdr_tag):
+        cmd += ["--add-data", f"{rtlsdr_tag}{os.pathsep}rtlsdr"]
     rtlsdr_readme = os.path.join(BRIDGE, "rtlsdr", "README.md")
     if rtlsdr_bundled > 0 and os.path.isfile(rtlsdr_readme):
         cmd += ["--add-data", f"{rtlsdr_readme}{os.pathsep}rtlsdr"]
@@ -201,7 +202,7 @@ def main():
     print(f"[build_bridge] self-test: {chk.stdout.strip()}", flush=True)
     if chk.returncode != 0:
         print(chk.stderr, file=sys.stderr)
-        sys.exit("[build_bridge] A bundled module is missing (numpy / websockets / pyserial / nrsc5 / FreeDV / FT8 / SoapyRemote / RTL-SDR / Airspy).")
+        sys.exit("[build_bridge] A bundled module is missing (numpy / websockets / pyserial / FreeDV / FT8 / SoapyRemote / RTL-SDR / Airspy).")
     print(f"[build_bridge] OK: {exe}", flush=True)
 
 
