@@ -172,6 +172,11 @@ Changelog (UTC):
 -->
 # Release Notes — SDRME_SDR
 
+## v0.2.105-alpha (2026-12-27) — Small-Screen First-Run Modal Fix & AppImageHub Polish
+
+- **Fixed: First-run External Codecs & Licensing notice clipped on shorter screens.** Made `Ambe2NoticeModal` flex-constrained to `max-h-[92vh]` with a scrollable body and fixed (`shrink-0`) header & footer so the title, close `X` button, *Do not show this again* checkbox, and **Continue** button are always visible on 720p/768p laptops and scaled displays.
+- **Improved: AppImageHub-compliant Linux AppImage filename.** Dropped redundant `-linux-` from the AppImage filename (`SDRME_SDR-0.2.105-alpha-x86_64.AppImage`).
+
 ## v0.2.104-alpha (2026-12-27) — Windows Antivirus-Friendly Packaging & Portable Zip
 
 - **Changed (Windows): Official PSF-signed Python 3.12 Embeddable runtime replaces PyInstaller.** `desktop/build_bridge.py` now bundles the official `python-3.12.10-embed-amd64.zip` runtime (digitally signed by the Python Software Foundation) with `numpy`, `websockets`, `pyserial`, and the bridge scripts/DLLs directly — removing the unsigned PyInstaller bootloader that commonly triggers Windows Defender / Edge `"Virus detected"` false positives. Linux/macOS continue using PyInstaller.
