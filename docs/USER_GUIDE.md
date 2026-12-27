@@ -1,6 +1,6 @@
 # SDRMe Spectrum — Beginner's User Manual
 
-Welcome to **SDRMe Spectrum** (`SDRME_SDR`, version **0.2.101-alpha**)!
+Welcome to **SDRMe Spectrum** (`SDRME_SDR`, version **0.2.102-alpha**)!
 
 Whether this is your very first Software Defined Radio (SDR) or you have been listening to the airwaves for years, this manual walks you through everything in plain, everyday language. You can read it right inside the app (**Settings > Help** or press **F1**), view it on GitHub, or click **Print / Save PDF** at the top of the Help screen to keep a printable copy by your desk.
 
@@ -12,14 +12,15 @@ Whether this is your very first Software Defined Radio (SDR) or you have been li
 
 To listen to live radio signals, you need three simple things:
 
-1. **A supported USB radio receiver + antenna**:
+1. **A supported USB or network radio receiver + antenna**:
    - **SDRplay RSP1A**, **RSP1B**, **RSPdx / RSPdx-R2**, **RSP2 / RSP2pro**, or **RSPduo** — covers almost everything from longwave AM up through shortwave, FM, aircraft, and UHF (`1 kHz – 2 GHz`).
    - **RTL-SDR Blog V3 or V4** — compact, affordable USB dongle (`500 kHz – 1.766 GHz`; the V4 tunes shortwave and AM natively, while the V3 switches to Direct Sampling automatically below `24 MHz`).
-   - **Icom IC-R8600** is not supported yet. It is being researched for a later version (see **Settings > Roadmap**).
-   - **RX888 MkII** is not supported yet, by USB or over the network. It is a possible later addition (see **Settings > Roadmap**).
+   - **Airspy HF+, HF+ Discovery, R2, or Mini** — connected directly by USB (libraries included; see *Using an Airspy* below).
+   - **Network SDR** — connect over your home network to `rtl_tcp`, `rsp_tcp`, **SpyServer**, or **SoapyRemote** (see *Using a Radio on Another Device* below).
+   - **Not supported natively yet (researched / planned):** **Icom IC-R8600**, **RX888 MkII**, and **Microtelecom Perseus SDR** (Perseus works today via `SoapySDRServer` + `SoapyPerseus`; see **Settings > Roadmap**).
    - *(No radio plugged in yet? You can still explore the whole app right now using the built-in **RF Simulator** under **Settings > RF Simulator**, or by playing back an **I/Q WAV** recording.)*
 2. **One-time driver setup** (Windows):
-   - **SDRplay radios**: install the free [SDRplay API](https://www.sdrplay.com/api/) (v3.07 or newer). If you already use SDRuno, SDRconnect, or SDR-Console, you already have it.
+   - **SDRplay radios**: install the free [SDRplay API](https://www.sdrplay.com/api/) (v3.07 or newer). If you already use SDRuno or SDRconnect, you already have it.
    - **RTL-SDR Blog V3 / V4**: run [Zadig](https://zadig.akeo.ie/) once to attach the **WinUSB** driver to `Bulk-In, Interface (Interface 0)`.
 3. **Speakers or headphones** connected to your computer.
 
@@ -71,11 +72,11 @@ Here is how the live screen looks in action:
 
 ![SDRMe Spectrum main screen showing the left control rack, radio faceplate, live spectrum, waterfall, and audio scopes](guide/snap-main-overview.png)
 
-1. **Top Bar** — Hides or shows the left panel (**Ctrl+B**), opens your **Frequency Manager** (saved stations) and **SW Schedule** (shortwave broadcast directory), opens **Settings**, and turns audio **Start / Stop**.
-2. **Left Control Rack** — Collapsible drawers for connecting your radio (**Signal Source**), picking modes and filters (**Demodulator**), cleaning up static (**Noise Filter**), selecting speakers (**Audio Output**), recording (**Audio / Baseband Recorder**), and connecting external ham apps (**CAT Control**). Click **Collapse all** / **Expand all** at the top to tidy up in one click.
-3. **Radio Faceplate** — The heart of everyday listening: giant frequency digits, Back/History/Forward (`Ctrl+Z`), **Direct** frequency entry, **Bookmark**, **Mode pills**, the **FT8/FT4** button, rotary **Tune** and **AF** volume knobs, live **S-Meter**, **Step** size bar, and 20 **Band** preset buttons.
+1. **Top Bar** — Hides or shows the left panel (**Ctrl+B**), opens your **Frequency Manager** (saved stations) and **SW Schedule** (shortwave broadcast directory), opens the **Recording ▾** menu (MP3 / Baseband WAV / Screen MP4), **Donate**, and **Settings**. Sound starts and stops automatically with your radio connection.
+2. **Left Control Rack** — Collapsible drawers for connecting your radio (**Signal Source**), picking modes and filters (**Demodulator**), cleaning up static (**Noise Filter**), selecting speakers (**Audio Output**), recording (**Audio / Baseband Recorder**), and connecting external ham apps (**CAT Control**). **Expand All / Collapse All** stays pinned at the top of the left panel as you scroll so you can tidy up in one click anytime.
+3. **Radio Faceplate** — The heart of everyday listening: giant frequency digits, Back/History/Forward (`Ctrl+Z`), **Direct** frequency entry, **Bookmark**, **Mode pills** (click **Digital** to reveal **FT8/FT4**, **ADS-B**, **HFDL**, **ALE**, and all other digital decoders), rotary **Tune** and **AF** volume knobs (**EQ** below Mute), live **S-Meter**, **Step** size bar, and 20 editable **Band** preset buttons.
 4. **Live Spectrum & Waterfall** — The live view of the airwaves, with **Zoom**, **Floor**, **Range**, and **Auto** sliders neatly tucked along the right edge.
-5. **Bottom Decoders & Scopes** — Live text panels (**FT8 / FT4**, **CW Morse**, **POCSAG Pagers**, **M17**, **Voice Transcription**) and **Audio Spectrum & Oscilloscope**. Everything stays pinned cleanly inside your monitor without main-page scrolling — and you can click **Pop out** on any text panel to open it in its own window and drag it to any monitor.
+5. **Bottom Decoders & Scopes** — Live text panels (**FT8 / FT4**, **CW Morse**, **RTTY**, **NAVTEX**, **DSC**, **PSK31**, **2G ALE**, **POCSAG Pagers**, **M17**, **Voice Transcription**) and **Audio Spectrum & Oscilloscope**. Everything stays pinned cleanly inside your monitor without main-page scrolling — and you can click **Pop out** on any text or map panel (**ADS-B**, **HFDL**) to open it in its own window and drag it to any monitor.
 
 ---
 
@@ -88,7 +89,7 @@ You never have to fight with tiny buttons — SDRMe Spectrum gives you six natur
 - **Click on the spectrum or waterfall** — Point at any bright signal and click. The radio jumps right there.
 - **Scroll on any frequency digit** — Hover over any digit in the big frequency display and roll your mouse wheel up or down (or click the top half / bottom half of a digit) to step by that exact digit.
   - **Pro tip:** **Right-click** any digit to neatly round the frequency off to that digit (for example, right-clicking the `4` in `14.233.400` snaps cleanly to `14.233.000`).
-- **Turn the Tune knob or press Arrow keys** — Drag or scroll on the rotary **TUNE** knob, or press **Left / Right** arrows on your keyboard. Use the **STEP** row (`10 Hz` up to `100 kHz`) to choose how big each click is.
+- **Turn the Tune knob or press Arrow keys** — Drag or scroll on the rotary **TUNE** knob, or press **Left / Right** arrows on your keyboard. Use the **STEP** row (`10 Hz` up to `100 kHz`, including `6.25 kHz` for PMR/dPMR and `8.33 kHz` for airband) to choose how big each click is.
 - **Type a frequency directly** — Click **Direct** (or press **F**), type a number like `98.1` (MHz) or `7132k` (kHz), and press **Enter**.
 - **Jump with the 20 Band buttons** — The **BAND** area gives you two tidy rows ordered from lowest to highest frequency (`LW`, `MW`, `160m`, `80m`, `60m`, `40m`, `30m`, `20m`, `17m`, `15m` on Row 1; `12m`, `11m`, `10m`, `6m`, `FM-BC`, `Air`, `2m`, `1.25m`, `70cm`, `7/800` on Row 2).
   - **Per-band memory:** Every band remembers the last station and mode you listened to there! Leave `20m` to check `FM-BC`, click `20m` again, and you return right where you left off. The picture modes **SSTV** and **WEFAX** are not remembered for a band; you get the mode from before.
@@ -130,7 +131,7 @@ If you have never seen a waterfall display before, it is actually super intuitiv
   - **Auto** — Click this anytime the colors look too dark or too washed out; it adjusts **Floor** and **Range** automatically.
   - **Zoom** (or hold **Ctrl + mouse wheel** over the spectrum) — Magnifies a narrow slice of the band all the way down to `500 Hz` wide so you can separate closely packed Morse or FT8 signals.
   - **Shift + drag** (or drag the frequency ruler) — Slides your zoomed view left and right without retuning.
-- **Toolbar extras**: **Palette** picks your favorite waterfall colors (or click **Edit** to make your own), **Peak** draws a yellow peak-hold line showing the strongest recent signals, **3D** turns the spectrum into a tilted 3D landscape, **Time** stamps UTC or Local time markers down the waterfall, and **Marks** shows your saved bookmarks right on the display.
+- **Toolbar extras**: **Palette** picks your favorite waterfall colors (click **Edit** to open the floating, non-modal **Palette Editor** alongside the live spectrum and waterfall — drag any gradient stop freely past its neighbors to preview changes immediately), **Peak** draws a yellow peak-hold line showing the strongest recent signals, **3D** turns the spectrum into a tilted 3D landscape, **Time** stamps UTC or Local time markers down the waterfall, and **Marks** shows your saved bookmarks right on the display.
 
 ---
 
@@ -145,15 +146,15 @@ Use the illuminated **Mode pills** right underneath the frequency display:
 | Pill | Best for | Good to know |
 |---|---|---|
 | **WFM** | Local FM music & news (`88–108 MHz`) | Decodes stereo sound, station/song text (**RDS**), and digital **HD Radio** (**HD1–HD4** buttons next to the dial light up automatically on HD stations). |
-| **AM** | Local AM broadcast (`MW`), international shortwave, and **Airband** (`108–137 MHz`) | Click the bright center spike on the waterfall. Turn on **SW Schedule** to see the broadcaster's name! |
-| **NFM** | Local ham repeaters (`2m`, `1.25m`, `70cm`), NOAA weather (`162.4–162.55 MHz`), walkie-talkies (FRS/GMRS), marine & rail | Raise **Squelch** slightly (or press **Auto** under Squelch) so the hiss goes quiet between transmissions. |
+| **AM** | Local AM broadcast (`MW`), international shortwave, and **Airband** (`108–137 MHz`) | Click the bright center spike on the waterfall. On AM/MW stations broadcasting IBOC digital sidebands, **HD AM CH** buttons (`HD1`–`HD4`) light up automatically. Turn on **SW Schedule** to see shortwave broadcaster names! |
+| **NFM** | Local ham repeaters (`2m`, `1.25m`, `70cm`), NOAA weather (`162.4–162.55 MHz`), walkie-talkies (FRS/GMRS), marine & rail | Quick passband presets (`6.25`–`25 kHz`), automatic **CTCSS / PL tone scanner** display on VHF/UHF ham and GMRS channels, and **Auto** squelch so hiss goes quiet between transmissions. |
 | **LSB** | Amateur radio voice on lower shortwave bands (`160m`, `80m`, `40m` — below `10 MHz`) | If voices sound like Donald Duck or Darth Vader, nudge the dial slowly by `100 Hz` or switch between **LSB** and **USB**. |
 | **USB** | Amateur radio voice on upper shortwave bands (`20m`–`10m` — `10 MHz` and above), maritime/utility, and digital modes | Also used for **FT8 / FT4 / WSPR** and **DRM** (Wide USB). |
 | **CW** | Morse code | Opens the live **CW Decoded Text** panel using the smart **Viterbi** decoder (copies weak and hand-sent Morse cleanly; switch to **Fast** for zero delay). |
-| **Digital** | Switches the pill row to digital voice, text & maritime decoders | Includes **FT8/FT4**, **RTTY** (45.45/50/75 Bd, 170/450/850 Hz), **NAVTEX** (518/490/4209.5 kHz, `AUTO/NORM/REV`), **DSC** (MF/HF Maritime ITU-R M.493 with MMSI/Coast Station ID & `AUTO/NORM/REV`), **PSK31**, **P25** (auto C4FM/LSM + trunk following), **DMR**, **YSF**, **NXDN**, **D-STAR**, **M17**, **FreeDV**, **TETRA**, **POCSAG**, and the picture modes **SSTV** and **WEFAX**. Press **‹ Digital** to return. |
-| **FT8/FT4** | Worldwide weak-signal amateur radio text modes | One click switches to USB, closes voice/CW panels, temporarily disables noise filters, and opens the **FT8 / FT4 Digital Modes** panel. |
+| **Digital** | Switches the pill row to digital voice, text, maritime & aviation decoders | Includes **FT8/FT4**, **RTTY** (45.45/50/75 Bd, 170/450/850 Hz), **NAVTEX** (518/490/4209.5 kHz, `AUTO/NORM/REV`), **DSC** (MF/HF Maritime ITU-R M.493 with MMSI/Coast Station ID & `AUTO/NORM/REV`), **PSK31**, **ALE** (2G HF link log), **HFDL** (HF aircraft data link + Global Map + KML export + flight lookup), **ADS-B** (1090 MHz radar + flight lookup), **P25** (auto C4FM/LSM + trunk following), **DMR**, **YSF**, **NXDN**, **D-STAR**, **M17**, **FreeDV**, **TETRA**, **POCSAG**, and the picture modes **SSTV** and **WEFAX**. Press **‹ Digital** to return. |
+| **FT8/FT4** | Worldwide weak-signal amateur radio text modes (inside **Digital**) | One click switches to USB, closes voice/CW panels, temporarily disables noise filters, and opens the **FT8 / FT4 Digital Modes** panel. |
 
-> **Not sure what a signal is?** Tune to it and click **Identify signal** in the left **Demodulator** drawer — the app listens briefly and suggests the matching digital mode with a one-click **Switch** button.
+> **Not sure what a signal is?** Tune to it and click **Identify signal** in the left **Demodulator** drawer — the app listens briefly and suggests the matching mode (including **Link-11**, **STANAG 4285**, **HFDL**, **2G ALE**, **WEFAX**, **CODAR**, **OTHR**, and **HF FSK**) with a one-click **Switch** button.
 
 ---
 
@@ -161,12 +162,14 @@ Use the illuminated **Mode pills** right underneath the frequency display:
 
 Whenever you find a station you want to visit again, click the small **Bookmark** ribbon right next to the **Direct** button (it lights up cyan once saved).
 
-![Frequency Manager floating window showing saved stations, search, sorting, and SDR-Console import/export](guide/snap-freq-manager.png)
+![Frequency Manager floating window showing saved stations, search, sorting, and XML/CSV import/export](guide/snap-freq-manager.png)
 
 - Click the arrow **▾** in the top bar for a quick dropdown, or **Frequency Manager** for the full window. It is a window of its own, so you can drag it to any monitor.
+- Switch between two dedicated tabs at the top: **Memory Bank Editor** (your saved stations) and **Band Plan Editor** (edit band entries and toggle **highlight on spectrum** overlays so bands shade directly across the live FFT).
 - Every bookmark remembers the **frequency, mode, filter width, and notes**.
 - Organize entries across **Memory Banks 1–9**, sort by Frequency, Name, System, or Bank, and tick **Show on spectrum** (or press **Marks** above the spectrum) to pin magenta labels onto your live waterfall.
-- **Coming from SDR-Console?** Click **Import SDR-Console** / **Export SDR-Console** at the bottom of the Frequency Manager to bring over your existing `SDR-QuickMemory_*.xml` file with all banks intact.
+- **Import CSV (RadioReference & RepeaterBook):** Load CSV exports straight from RadioReference or RepeaterBook into any memory bank in one click.
+- **Backup / share your stations:** Click **Import XML** / **Export XML** at the bottom of the Frequency Manager to import or save a 9-bank XML memories file (`SDRME_memories.xml`) with all banks intact. All SDRMe exports and recordings use the `SDRME_` filename prefix.
 - **Coming later — memory scanner:** the app cannot scan your saved stations by itself yet. A scanner that steps through a list and stops on active signals is on the wish list (see **Settings > Roadmap**).
 
 ---
@@ -293,7 +296,7 @@ The RSP1A and RSP1B have one antenna socket, so no **Antenna** row is shown. Tip
 
 ### Getting started in 1 click
 
-1. Click the **FT8/FT4** pill right underneath the Mode pills on the radio faceplate.
+1. Click **Digital**, then **FT8/FT4** inside the Digital mode pill row on the radio faceplate.
    - The app automatically closes Voice Transcription and CW text, saves and disables all noise filters and squelch, switches to **USB** (`100–3100 Hz`), tunes to **FT8** on your current band (or **40m FT8 — 7.074 MHz** if you were on FM or AM), and opens the **FT8 / FT4 Digital Modes** panel pinned at the bottom.
 2. Pick any **Band** button (`160` through `70`) and **Mode** (`FT8`, `FT4`, `WSPR`, etc.).
 3. Watch the green progress bar at the bottom right: every 15 seconds (for FT8), newly decoded stations appear in **Band Activity** (green lines are stations calling `CQ`; red lines mention your callsign).
@@ -372,6 +375,26 @@ The orbit data (**TLE**) is downloaded by itself when you pick a satellite, and 
 
 ---
 
+## Aircraft Tracking (ADS-B 1090 MHz & HFDL) & 2G ALE
+
+SDRMe Spectrum includes built-in aviation and HF link decoders that run right in the app:
+
+### ADS-B 1090 MHz Radar
+1. Click **Digital > ADS-B**. The app automatically tunes to **`1090.000 MHz`** at **2.0 MSPS** Zero-IF and runs LNA / RF gain optimization for clean Mode S reception (supported on SDRplay and RTL-SDR).
+2. The floating radar window plots live aircraft over a dark geographic map with range rings, trails, and altitude colors. Set lost-aircraft retention to **2m**, **10m**, **30m**, **1h**, or a **Custom** duration.
+3. Click any aircraft in the table or on the map to open its public flight card showing **photo**, **ICAO hex**, **registration**, **aircraft type**, **owner/airline**, GPS-verified **origin → destination route**, and links to **ADS-B Exchange** and **FlightAware**.
+
+### HFDL (ARINC 635) Global Map & Flight Lookup
+1. Click **Digital > HFDL** to open the interactive **HFDL Global Map** window.
+2. Pick a channel from the **Tune** dropdown (or click any frequency pill in the **Stations** tab) — reception starts automatically in USB (`1800 Bd` BPSK / PSK4 / PSK8). The badge flips from **HUNTING** to **SYNC** on valid CRC frames.
+3. All **16 ARINC ground stations** are shown on the map (highlighting heard stations and HF radio link arcs to aircraft). Click **Export KML** anytime to save tracks, trails, ground stations, and links for **Google Earth** (`.kml`).
+4. Click any aircraft in the list or on the map to load the same **public flight lookup card** used in ADS-B (photo, ICAO hex, registration, model, operator, route, and `ADS-Bx` / `FlightAware` links — resolved by ICAO hex, tail registration, or callsign).
+
+### 2G ALE (MIL-STD-188-141A)
+Select **Digital > ALE** and pick a channel from the preset dropdown (or tune any HF ALE channel in USB). Decoded `TO`, `TIS`, `TWAS`, `TWS` soundings, `CMD`, and `AMD` text messages appear in the shared Message Log.
+
+---
+
 ## Digital Voice, Pagers & Voice Transcription
 
 ### Digital Voice & Pagers
@@ -397,13 +420,13 @@ Want live closed-captions for voice channels (or offline translation from Englis
 2. Runs **100 % offline** on your own PC using Whisper (requires one-time setup: `pip install faster-whisper` from source, or **Help > Install Voice Transcription...** in the desktop app).
 3. Highlights spoken amateur callsigns (like *"Kilo Delta Two Foxtrot Alpha Bravo"* → **`KD2FAB`**), splits long pauses into neat paragraphs, and saves transcripts as `.txt` or `.csv`.
 
-### Text Panels in Their Own Windows
-Every text panel (**FT8/FT4**, **Voice Transcription**, **CW Decoded Text**, **POCSAG**, **M17 Log**) includes:
+### Text & Map Panels in Their Own Windows
+Every text panel (**FT8/FT4**, **Voice Transcription**, **CW Decoded Text**, **RTTY**, **NAVTEX**, **DSC**, **PSK31**, **2G ALE**, **POCSAG**, **M17 Log**) includes:
 - **`A-` / `A+`** (or **Ctrl + mouse wheel** over the text) to adjust text size from `10 px` to `32 px`.
 - **Pop out** to open the panel in its own window. Drag that window to **any monitor**. Click **Back**, or close the window, to return the panel to the app.
 - **% slider** (next to **Back**) to make the panel see-through, down to `55 %`. You see the live spectrum and waterfall behind the panel, slightly blurred.
 
-The **Frequency Manager**, the **SW Schedule** and the **SSTV / WEFAX** pictures always open in their own window. If the window is behind the app, click the same button again. Close it with its **X**.
+The **Frequency Manager**, **SW Schedule**, **SSTV / WEFAX** pictures, **ADS-B 1090 MHz Radar**, and **HFDL Global Map** also open in their own window (or pop out to any monitor). If a window is behind the app, click the same button again. Close it with its **X**.
 
 A window always opens over the app. Drag it to the monitor you want. The app remembers its size and transparency, and which panels were popped out. In the desktop app these windows stay in front of the main window. In a web browser, allow pop-ups for the page if it asks.
 
@@ -506,7 +529,7 @@ Click **Settings** in the top bar (gear icon) to customize how SDRMe Spectrum lo
   3. From v0.2.91-alpha the installer checks the folder first and shows a page asking you to go **Back** and pick another folder, before anything is copied.
 - **Radio will not connect (`SDR Live`)**
   1. Unplug the radio, wait 3 seconds, and plug it directly into a PC USB port.
-  2. Make sure no other SDR app (SDRuno, SDR-Console, SDR#, WSJT-X direct) is currently using the radio.
+  2. Make sure no other SDR app (SDRuno, SDR#, WSJT-X direct) is currently using the radio.
   3. On Windows, check that the **SDRplay API** (for any SDRplay RSP) or **Zadig WinUSB** driver (for RTL-SDR) is installed. An Airspy needs neither.
   4. Check **Settings > Technical Log** (desktop app: **Help > Technical Log...**) for plain-language details you can copy if you ask for help.
 - **Hardware says "Select a signal source..." and Connect is grey**
