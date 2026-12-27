@@ -172,6 +172,12 @@ Changelog (UTC):
 -->
 # Release Notes — SDRME_SDR
 
+## v0.2.104-alpha (2026-12-27) — Windows Antivirus-Friendly Packaging & Portable Zip
+
+- **Changed (Windows): Official PSF-signed Python 3.12 Embeddable runtime replaces PyInstaller.** `desktop/build_bridge.py` now bundles the official `python-3.12.10-embed-amd64.zip` runtime (digitally signed by the Python Software Foundation) with `numpy`, `websockets`, `pyserial`, and the bridge scripts/DLLs directly — removing the unsigned PyInstaller bootloader that commonly triggers Windows Defender / Edge `"Virus detected"` false positives. Linux/macOS continue using PyInstaller.
+- **New (Windows): Portable `.zip` package alongside the `.exe` installer.** Every Windows build now also publishes `SDRME_SDR-0.2.104-alpha-win-x64-portable.zip` (unzip and run, no installer required) with matching `.sha256` checksum.
+- **Improved: Lower NSIS packing entropy & Windows metadata.** Switched `electron-builder` compression to `normal` (less aggressive packing than max LZMA) and added Windows `legalTrademarks` metadata. Zero change to end-user setup or saved settings.
+
 ## v0.2.103-alpha (2026-12-27) — Licensing Compliance, Clean-Room HFDL & External Codecs (AMBE+2, HD Radio)
 
 - **Changed (Breaking for AMBE+2 voice): Built-in AMBE+2 (`3600x2450`) voice decoding removed.** Due to DVSI US patent **US 8,359,197 B2** (listed as active in the US until **20 May 2028**), SDRME_SDR no longer ships AMBE+2 decoding code or tables. All **DMR, YSF, NXDN, and P25 Phase 2** sync, Color Code, Timeslot, Talkgroup, Source ID, Callsign, RAN, and trunk following continue working built-in, as do **P25 Phase 1 (IMBE)**, **D-Star (original AMBE)**, **YSF VW (IMBE)**, **M17 (Codec 2)**, and **FreeDV (Codec 2 / RADE)** voice.

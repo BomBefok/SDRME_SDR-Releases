@@ -68,7 +68,7 @@ Notes:
 | NumPy | Bridge DSP | BSD-3-Clause (OpenBLAS BSD-3-Clause; GCC runtime GPL-3.0 with Runtime Library Exception) | Its `*.dist-info` licence files ship with the bridge |
 | websockets | Bridge connection | BSD-3-Clause | `*.dist-info` ships with the bridge |
 | pySerial | CAT control | BSD-3-Clause | `*.dist-info` ships with the bridge |
-| PyInstaller bootloader | Starts the bridge | GPL-2.0 with bootloader exception | The exception allows any licence for the packed program |
+| PyInstaller bootloader | Starts the frozen bridge on Linux (Windows uses the official PSF-signed Python 3.12 embeddable runtime) | GPL-2.0 with bootloader exception | The exception allows any licence for the packed program |
 | codec2 1.2.0 (libcodec2.dll) | FreeDV 700D / 700E / 1600; M17 voice (Codec 2 3200 / 1600) | LGPL-2.1 | https://github.com/drowe67/codec2 commit `06d4c11e`; separate DLL, replaceable |
 | RADE (librade.dll) with Opus 1.6.1 | FreeDV RADE V1 / V2 | BSD-2-Clause (RADE), BSD-3-Clause (Opus) | https://github.com/freedv/rade_c commit `28d4483a` |
 | RADE text decoder (rade_text.py port) | RADE callsigns | BSD-2-Clause | freedv-gui `src/rade_text.cpp` |
