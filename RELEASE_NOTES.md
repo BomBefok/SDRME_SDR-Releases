@@ -167,8 +167,21 @@ Changelog (UTC):
 - 2026-12-24T07:00:00Z: Next version (branch feature/station-free-noise-blanker, not released yet): Pulse Blanker against comb noise
 - 2026-12-24T07:30:00Z: Released as v0.2.100-alpha: the notes above got their version
 - 2026-12-26T05:35:00Z: Released as v0.2.101-alpha: ADS-B 1090 MHz Radar, AM/MW HD Radio, SSTV ID & auto-save improvements, NAVTEX/DSC/WEFAX presets, NFM/WFM passband presets, and 6.25/8.33 kHz tuning steps (issue #15)
+- 2026-12-26T20:45:00Z: Prepared v0.2.102-alpha notes: 2G ALE & HFDL decoders with Global Map, KML export & public flight lookup, expanded HF Signal Identifier, tabbed Frequency Manager & Band Plan Editor with CSV import (issue #14), NFM CTCSS/PL tone scanner (issue #17), floating Palette Editor, ADS-B auto-tune & gain optimization, HD Radio pre-WNB I/Q tap, sticky Expand/Collapse bar, 4-column mode grids, and SDRME_ filename prefix
 -->
 # Release Notes — SDRME_SDR
+
+## v0.2.102-alpha (2026-12-26) — 2G ALE, HFDL Global Map & Flight Lookup, Tabbed Band Plan Editor, CTCSS Tone Scan & HF Signal ID
+
+- **New: HFDL (ARINC 635) HF aircraft data-link decoder, Global Map, Google Earth KML export & Flight Lookup.** Select **Digital > HFDL** to decode 1800 Bd BPSK / PSK4 / PSK8 bursts (verified on live off-air 6661 kHz traffic with coherent A1 frequency/phase acquisition, `libfec`-compatible K=7 Viterbi, `liquid-dsp` 15-bit descrambler, linear-phase FIR anti-aliasing, and ARINC 618 ACARS STX/ETX parsing). Includes an interactive Esri Dark Gray global map with all 16 ARINC ground stations, clickable station frequency pills, a popup **Tune** frequency dropdown, live `SYNC`/`HUNTING` badge, **Export KML** (Google Earth KML 2.2), and the same clickable **public flight lookup card** as ADS-B (photo, ICAO hex, registration, aircraft model, operator, GPS-verified route, and `ADS-Bx` / `FlightAware` links — resolves by ICAO, tail registration, or callsign).
+- **New: 2G ALE (MIL-STD-188-141A) HF decoder.** Select **Digital > ALE** to decode 125 Bd 8-FSK links with Golay `(24,12,8)` FEC (`TO`, `TIS`, `TWAS`, `TWS`, `CMD`, and `AMD` text) into the shared Message Log, complete with quick-tune frequency presets.
+- **Expanded HF Signal Identifier.** **Identify signal** now detects **Link-11** (CLEW/SLEW), **STANAG 4285** (`106.67 ms` frame fingerprint), **HFDL**, **2G ALE**, **WEFAX** (including weak mostly-white charts), **CODAR**, **OTHR**, and **HF FSK** (SITOR/NAVTEX/RTTY) with one-click **Switch**.
+- **New: Tabbed Frequency Manager (Memory Bank Editor & Band Plan Editor) + CSV Import (issue #14).** Saved memories and the editable Band Plan now live in separate tabs so large memory lists never push Band Plan out of view. Includes live **spectrum band-highlight overlays**, **RadioReference** and **RepeaterBook** CSV import, and fixes a React hook-order crash when opening the Frequency Manager.
+- **New: NFM CTCSS / PL Tone Scanner (issue #17).** Automatically detects and displays sub-audible CTCSS / PL repeater tones in real time on VHF/UHF amateur and GMRS NFM channels.
+- **Improved: Floating Non-Modal Palette Editor.** Clicking **Edit** now opens a floating side-by-side window with no dimmed backdrop so you can preview changes live on the spectrum and waterfall, and gradient position stops can now slide freely past neighboring stops.
+- **Improved: ADS-B 1090 MHz Auto-Tune & RF Front-End Optimization.** Selecting **Digital > ADS-B** now automatically tunes to `1090.000 MHz` at 2.0 MSPS Zero-IF and runs LNA / RF gain optimization for the best reception.
+- **Fix: HD Radio Pre-WNB I/Q Tap.** The bridge now taps raw I/Q ahead of the Wideband Noise Blanker so leaving WNB enabled can never degrade AM or FM HD Radio BER.
+- **UI & Naming Polish:** Pinned **Expand All / Collapse All** as a sticky header at the top of the left panel; aligned both Analog and Digital mode keycap grids to 4 columns with zero horizontal clipping; and standardized the `SDRME_` filename prefix across all recordings, exports, and generated files.
 
 ## v0.2.101-alpha (2026-12-26) — ADS-B 1090 MHz Radar, AM/MW HD Radio, SSTV & Maritime Presets
 

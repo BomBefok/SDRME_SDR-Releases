@@ -1791,28 +1791,29 @@ class WidebandDspProcessor:
                 c_raw.imag = q_f * inv_scale
 
             # [2026-12-25T22:25:00Z] ADS-B 1090 MHz: tap BEFORE wideband noise blanker so 0.5 us pulses aren't blanked
+            nb = self.nb
+            nb_active = nb is not None and nb.enabled
             adsb = self.adsb_tap
             if adsb is not None and adsb.enabled:
                 try:
-                    nb_active = self.nb is not None and self.nb.enabled
                     adsb.push(c_raw.copy() if nb_active else c_raw, hw_rate, center_freq)
                 except Exception:
                     pass
 
-            # [2026-12-15T22:00:00Z] Wideband noise blanker: impulses are tallest and shortest at the full stream rate,
-            # so they are removed here, before the DDC, the extra receivers, HD Radio and the spectrum
-            nb = self.nb
-            if nb is not None and nb.enabled:
+            # [2026-12-26T17:21:00Z] HD Radio: tap BEFORE wideband noise blanker so WNB zeroing strong AM/FM carriers
+            # cannot splatter impulse noise across the NRSC-5 OFDM subcarriers (only copies c_raw when WNB is active)
+            hd = self.hd_tap
+            if hd is not None and hd.enabled:
                 try:
-                    nb.process(c_raw, hw_rate)
+                    hd.push(c_raw.copy() if nb_active else c_raw, hw_rate, center_freq, vfo_freq, span_rate)
                 except Exception:
                     pass
 
-            # [2026-12-11T06:00:00Z] HD Radio: hand the block to the nrsc5 worker thread (it only queues a reference)
-            hd = self.hd_tap
-            if hd is not None:
+            # [2026-12-15T22:00:00Z] Wideband noise blanker: impulses are tallest and shortest at the full stream rate,
+            # so they are removed here, before the DDC, the extra receivers and the spectrum
+            if nb_active:
                 try:
-                    hd.push(c_raw, hw_rate, center_freq, vfo_freq, span_rate)
+                    nb.process(c_raw, hw_rate)
                 except Exception:
                     pass
 
