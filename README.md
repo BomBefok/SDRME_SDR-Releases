@@ -1,3 +1,5 @@
+# SDRMe Spectrum
+
 <p align="center">
   <a href="https://www.paypal.com/donate/?business=TBENEEKDSCDQE&amp;amount=15&amp;no_recurring=0&amp;item_name=Independent+IT+professional+with+a+love+for+radio+and+telecommunications.+Your+contribution+helps+me+continue+my+work.+Thanks%21&amp;currency_code=USD">
     <img src="https://img.shields.io/badge/Support%20SDRMe%20Spectrum-Donate%20via%20PayPal-00457C?style=for-the-badge&logo=paypal&logoColor=white" alt="Donate via PayPal" />
@@ -10,7 +12,7 @@
 
 <p align="center">
   <a href="https://github.com/luisnjusa/SDRME_SDR-Releases/releases">
-    <img src="https://img.shields.io/badge/Download-Latest%20Release%20(v0.2.104--alpha)-0284c7?style=for-the-badge&logo=github" alt="Download Latest Release" />
+    <img src="https://img.shields.io/badge/Download-Latest%20Release%20(v0.2.105--alpha)-0284c7?style=for-the-badge&logo=github" alt="Download Latest Release" />
   </a>
   <a href="docs/USER_GUIDE.md">
     <img src="https://img.shields.io/badge/Read-Beginner's%20User%20Manual-059669?style=for-the-badge&logo=readthedocs&logoColor=white" alt="Beginner's User Manual" />
@@ -49,8 +51,8 @@ Grab the latest standalone desktop installer from the **[Releases page](https://
 
 | Platform | Download | How to Install |
 |---|---|---|
-| **Windows 10 / 11 (64-bit)** | `SDRME_SDR-Setup-0.2.104-alpha-x64.exe` *(installer)* or `SDRME_SDR-0.2.104-alpha-win-x64-portable.zip` *(portable)* | Run the installer (*More info → Run anyway* if SmartScreen prompts), or unzip the portable archive and run `SDRME_SDR.exe` — no installer needed. |
-| **Linux (64-bit / x86_64)** | `SDRME_SDR-0.2.104-alpha-linux-x86_64.AppImage` / `SDRME_SDR-0.2.104-alpha-linux-amd64.deb` | Make the AppImage executable and run it, or install the `.deb` package on Ubuntu / Debian / Mint. |
+| **Windows 10 / 11 (64-bit)** | `SDRME_SDR-Setup-0.2.105-alpha-x64.exe` *(installer)* or `SDRME_SDR-0.2.105-alpha-win-x64-portable.zip` *(portable)* | Run the installer (*More info → Run anyway* if SmartScreen prompts), or unzip the portable archive and run `SDRME_SDR.exe` — no installer needed. |
+| **Linux (64-bit / x86_64)** | `SDRME_SDR-0.2.105-alpha-x86_64.AppImage` / `SDRME_SDR-0.2.105-alpha-linux-amd64.deb` | Make the AppImage executable and run it, or install the `.deb` package on Ubuntu / Debian / Mint. |
 
 ### Minimum & Recommended PC Requirements
 
