@@ -1,6 +1,6 @@
 # SDRMe Spectrum — Beginner's User Manual
 
-Welcome to **SDRMe Spectrum** (`SDRME_SDR`, version **0.2.105-alpha**)!
+Welcome to **SDRMe Spectrum** (`SDRME_SDR`, version **0.2.107-alpha**)!
 
 Whether this is your very first Software Defined Radio (SDR) or you have been listening to the airwaves for years, this manual walks you through everything in plain, everyday language. You can read it right inside the app (**Settings > Help** or press **F1**), view it on GitHub, or click **Print / Save PDF** at the top of the Help screen to keep a printable copy by your desk.
 
@@ -18,6 +18,7 @@ To listen to live radio signals, you need three simple things:
    - **Airspy HF+, HF+ Discovery, R2, or Mini** — connected directly by USB (libraries included; see *Using an Airspy* below).
    - **Network SDR** — connect over your home network to `rtl_tcp`, `rsp_tcp`, **SpyServer**, or **SoapyRemote** (see *Using a Radio on Another Device* below).
    - **Not supported natively yet (researched / planned):** **Icom IC-R8600**, **RX888 MkII**, and **Microtelecom Perseus SDR** (Perseus works today via `SoapySDRServer` + `SoapyPerseus`; see **Settings > Roadmap**).
+   - **Coming later — KiwiSDR web receivers:** listening through public KiwiSDR radios on the internet is planned but not built yet (see **Settings > Roadmap**).
    - *(No radio plugged in yet? You can still explore the whole app right now using the built-in **RF Simulator** under **Settings > RF Simulator**, or by playing back an **I/Q WAV** recording.)*
 2. **One-time driver setup** (Windows):
    - **SDRplay radios**: install the free [SDRplay API](https://www.sdrplay.com/api/) (v3.07 or newer). If you already use SDRuno or SDRconnect, you already have it.
@@ -92,7 +93,7 @@ You never have to fight with tiny buttons — SDRMe Spectrum gives you six natur
 - **Turn the Tune knob or press Arrow keys** — Drag or scroll on the rotary **TUNE** knob, or press **Left / Right** arrows on your keyboard. Use the **STEP** row (`10 Hz` up to `100 kHz`, including `6.25 kHz` for PMR/dPMR and `8.33 kHz` for airband) to choose how big each click is.
 - **Type a frequency directly** — Click **Direct** (or press **F**), type a number like `98.1` (MHz) or `7132k` (kHz), and press **Enter**.
 - **Jump with the 20 Band buttons** — The **BAND** area gives you two tidy rows ordered from lowest to highest frequency (`LW`, `MW`, `160m`, `80m`, `60m`, `40m`, `30m`, `20m`, `17m`, `15m` on Row 1; `12m`, `11m`, `10m`, `6m`, `FM-BC`, `Air`, `2m`, `1.25m`, `70cm`, `7/800` on Row 2).
-  - **Per-band memory:** Every band remembers the last station and mode you listened to there! Leave `20m` to check `FM-BC`, click `20m` again, and you return right where you left off. The picture modes **SSTV** and **WEFAX** are not remembered for a band; you get the mode from before.
+  - **Per-band memory:** Every band remembers the last station and analog mode (AM, NFM, WFM, LSB, USB, CW) you listened to there! Leave `20m` to check `FM-BC`, click `20m` again, and you return right where you left off. Digital modes such as **NAVTEX**, **WEFAX** or **DMR** are not remembered for a band; you get the analog station and mode from before, or the band's default.
   - **Reset a band:** Click the already-lit (amber) band button a second time to snap back to that band's default starting frequency.
   - **Customize your Band buttons:** Click the small pencil icon right next to **Band** (or open **Settings > Band Buttons**) to edit button labels, frequency ranges, default modes, and steps — or load a regional starter plan (**US / ITU Region 2**, **UK / Europe Region 1** with 4m & 9 kHz MW, or **Asia-Pacific Region 3**) and **Reset to Default** anytime.
 - **Go back with `Ctrl+Z` (Frequency History)** — Just like undo in a word processor! Press **Ctrl+Z** (or click the small **Back** arrow above **Direct**) to jump back to your previous station, mode, and filter. Press **Ctrl+Y** (or **Ctrl+Shift+Z**) to go forward again, or click the small **Clock** button to pick from your last 50 stations.
@@ -154,6 +155,8 @@ Use the illuminated **Mode pills** right underneath the frequency display:
 | **Digital** | Switches the pill row to digital voice, text, maritime & aviation decoders | Includes **FT8/FT4**, **RTTY** (45.45/50/75 Bd, 170/450/850 Hz), **NAVTEX** (518/490/4209.5 kHz, `AUTO/NORM/REV`), **DSC** (MF/HF Maritime ITU-R M.493 with MMSI/Coast Station ID & `AUTO/NORM/REV`), **PSK31**, **ALE** (2G HF link log), **HFDL** (HF aircraft data link + Global Map + KML export + flight lookup), **ADS-B** (1090 MHz radar + flight lookup), **P25** (auto C4FM/LSM + trunk following), **DMR**, **YSF**, **NXDN**, **D-STAR**, **M17**, **FreeDV**, **TETRA**, **POCSAG**, and the picture modes **SSTV** and **WEFAX**. Press **‹ Digital** to return. |
 | **FT8/FT4** | Worldwide weak-signal amateur radio text modes (inside **Digital**) | One click switches to USB, closes voice/CW panels, temporarily disables noise filters, and opens the **FT8 / FT4 Digital Modes** panel. |
 
+> **Frequency lists:** When you pick a frequency in the list of a digital mode (**NAVTEX**, **DSC**, **ALE**, **HFDL**, **SSTV**, **WEFAX**), the radio tunes to it and the spectrum and waterfall center on it.
+
 > **Not sure what a signal is?** Tune to it and click **Identify signal** in the left **Demodulator** drawer — the app listens briefly and suggests the matching mode (including **Link-11**, **STANAG 4285**, **HFDL**, **2G ALE**, **WEFAX**, **CODAR**, **OTHR**, and **HF FSK**) with a one-click **Switch** button.
 
 ---
@@ -182,6 +185,7 @@ Shortwave radio carries international stations from around the world, and they c
 2. Tune anywhere between `10 kHz` and `30 MHz`: a warm highlighted bar right below the frequency immediately names the **station, language, target area, and transmitter site**.
 3. Click the **SW** button in the spectrum toolbar to place live station labels right on top of the active carriers on the waterfall — click any label to tune straight to it!
 4. **Custom CSV schedules:** Click **Import file** to load custom EiBi-format CSVs (for example, the included `docs/maritime-dsc-navtex-schedule.csv` with all MF/HF DSC & NAVTEX channels). If a schedule is already loaded, the app prompts you to **Merge (Keep Existing)** or **Replace All** so your EiBi database is never accidentally overwritten.
+   - **Updating the maritime file:** **Merge** keeps rows that are already loaded, also old ones with wrong times. Click **Download** again first, then import the new file and choose **Merge**.
 
 ---
 
@@ -311,7 +315,7 @@ Click **Settings** (gear icon) inside the FT8/FT4 panel to open its 4-column set
 ![FT8 / FT4 Settings strip showing Decoder, GridTracker 2 UDP, Online Spot Reporting for PSK Reporter and WSPRnet, and Station & Clock](guide/snap-ft8-settings.png)
 
 - **GridTracker 2 (Live Map & Alerts)** — Enabled by default on UDP port `2237`. Just open GridTracker 2 with *Receive UDP Messages from WSJT-X* ticked, and GridTracker follows your band/mode and plots every decoded station on a world map.
-- **PSK Reporter (Opt-in)** — Enter your callsign (**My call**) and 4- or 6-character Maidenhead locator (**Grid**, e.g. `EM10`), optionally add your **Antenna** (e.g. `EFHW 40-10m`), and tick **PSK Reporter (all modes)**. Live spots batch up every ~5 minutes and appear on [pskreporter.info](https://pskreporter.info/pskmap.html) — the status bar shows `PSK N sent`.
+- **PSK Reporter (Opt-in)** — Enter your callsign (**My call**) and 4- or 6-character Maidenhead locator (**Grid**, e.g. `FN31`), optionally add your **Antenna** (e.g. `EFHW 40-10m`), and tick **PSK Reporter (all modes)**. Live spots batch up every ~5 minutes and appear on [pskreporter.info](https://pskreporter.info/pskmap.html) — the status bar shows `PSK N sent`.
 - **WSPRnet (Opt-in)** — Tick **WSPRnet (WSPR / FST4W)** to automatically upload live WSPR and FST4W beacon decodes to [wsprnet.org](https://www.wsprnet.org/).
 - **Off-air safety:** Playing back an I/Q WAV recording pauses online reporting automatically (`paused (off air)`) so recorded signals are never uploaded to live maps.
 
@@ -366,7 +370,7 @@ If a WEFAX chart does not start by itself, click **Start now**. **Stop** ends a 
 1. In the SSTV window, open the **Tune** list and pick a satellite below the frequencies, such as **ISS (ARISS) 145.800**. The radio tunes to it, and **Auto Doppler** and **Location** switch on. Most satellites send pictures only during announced events.
    - Not in the list? Pick **Other satellite**, type a part of its name or its **NORAD ID**, choose it from the suggestions, and tune to its frequency.
 2. Type your **Location** in one of three ways. The app remembers it.
-   - a grid square: `EM10` or `EM10ab`
+   - a grid square: `FN31` or `FN31pr`
    - a major city: `Chicago, IL` or `Paris, France`
    - GPS coordinates: `41.88, -87.63` or `41°53'N 87°38'W`
 3. The window shows the **next pass**. Keep **Auto Doppler** ticked: the app follows the frequency change as the satellite flies over, so you can leave the dial alone. Pick another frequency, or tune away, and the satellite is switched off again.
@@ -414,6 +418,12 @@ Want live closed-captions for voice channels (or offline translation from Englis
 1. Click **Transcribe** in the **Receivers** bar and switch on **RX1** (or any extra receiver).
 2. Runs **100 % offline** on your own PC using Whisper (requires one-time setup: `pip install faster-whisper` from source, or **Help > Install Voice Transcription...** in the desktop app).
 3. Highlights spoken amateur callsigns (like *"Kilo Delta Two Foxtrot Alpha Bravo"* → **`KD2FAB`**), splits long pauses into neat paragraphs, and saves transcripts as `.txt` or `.csv`.
+
+### Reading NAVTEX Bulletins
+1. Click **Digital**, then **NAVTEX**, and pick a frequency in the **Tune** box next to the log's title. Leave the polarity on **AUTO**.
+2. Wait for **NAVTEX SYNC**. Text appears while a station sends a message. Stations send at fixed times, so an empty log often means that nobody is sending now.
+3. **SYNC with no text** is normal: the station sends an idle pattern between messages.
+4. A `*` is a character that was lost to fading or noise. A complete bulletin also gets its own entry with the station and subject.
 
 ### Text & Map Panels in Their Own Windows
 Every text panel (**FT8/FT4**, **Voice Transcription**, **CW Decoded Text**, **RTTY**, **NAVTEX**, **DSC**, **PSK31**, **2G ALE**, **POCSAG**, **M17 Log**) includes:
@@ -499,7 +509,7 @@ Click **Settings** in the top bar (gear icon) to customize how SDRMe Spectrum lo
 - **AGC (Automatic Gain Control)** — Automatically turns down loud stations and boosts quiet ones so your volume stays comfortable.
 - **Band** — A slice of radio frequencies grouped by use (e.g., `FM-BC` for music, `Air` for planes, `40m` / `20m` for worldwide ham radio).
 - **dB / dBFS** — Decibels, a measurement of signal strength. Closer to `0 dBFS` means stronger (`-40 dBFS` is much stronger than `-95 dBFS`).
-- **Grid Square (Maidenhead Locator)** — A 4- or 6-character shorthand for your general area on Earth (like `EM10` or `EM73`), used by hams on FT8, WSPR, and PSK Reporter without sharing your street address.
+- **Grid Square (Maidenhead Locator)** — A 4- or 6-character shorthand for your general area on Earth (like `FN31` or `EM73`), used by hams on FT8, WSPR, and PSK Reporter without sharing your street address.
 - **I/Q Recording** — A raw recording of a whole chunk of radio spectrum, allowing you to tune around inside the recording later as if it were live.
 - **LSB / USB (Single Sideband)** — Efficient voice modes used on shortwave ham radio (`LSB` below 10 MHz, `USB` at 10 MHz and above).
 - **Passband (Filter Width)** — The shaded window around your tuned frequency. Narrower cuts out nearby interference; wider sounds fuller and richer.
@@ -553,6 +563,8 @@ Click **Settings** in the top bar (gear icon) to customize how SDRMe Spectrum lo
 
 For licensing and patent reasons, SDRMe Spectrum does **not** bundle **AMBE+2**, **HD Radio (`libnrsc5`)**, or the **ETSI TETRA** speech codec. Whenever you select one of those modes without its codec installed, an amber/rose banner appears directly below the frequency display with a **Setup / Install…** button that opens the guided **External Codecs Setup** dialog (also available under **Settings > Licences > External Codecs Setup…**). It works in both the desktop app and `npm run dev`.
 
+When a build finishes, the codec turns on by itself in a few seconds. You do not need to disconnect your radio, and you can close **External Codecs Setup** while it builds. Only the terminal window must stay open.
+
 ### AMBE+2 Vocoder (DMR, YSF, NXDN, P25 Phase 2)
 
 Due to DVSI's US patent **US 8,359,197 B2** (listed as active in the US until **20 May 2028**), **SDRMe Spectrum does not ship an AMBE+2 voice decoder**.
@@ -586,7 +598,7 @@ ETSI's reference speech codec licence does not allow redistribution, so it is bu
 2. If Step 1 (**Free C Compiler**) is not ready yet, click **Install Free C Compiler** on Windows (installs **WinLibs GCC** automatically in ~1–2 min with no reboot), or copy the one-line command shown for Linux/macOS. *(If WinGet is unavailable on Windows, use the **Download WinLibs…** link shown in Step 1.)*
 3. Click **Build TETRA**.
    - If the automatic download fails, download the [ETSI EN 300 395-2 zip](https://www.etsi.org/deliver/etsi_en/300300_300399/30039502/01.03.01_60/en_30039502v010301p0.zip) in your browser, save it to your **Downloads** folder, and click **Build TETRA** again.
-4. Once the terminal prints `Self-test OK`, click **Disconnect**, then **Connect**. The TETRA strip updates to `Codec ETSI ready`.
+4. Once the terminal prints `Self-test OK`, TETRA voice turns on by itself in a few seconds and your radio stays connected. The TETRA strip updates to `Codec ETSI ready`.
    - *(Manual option: expand **Advanced / Manual download & compiler command** in the dialog if you prefer `winget install BrechtSanders.WinLibs.POSIX.UCRT`.)*
 
 ---

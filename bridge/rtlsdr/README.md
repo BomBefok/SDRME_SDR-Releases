@@ -10,7 +10,7 @@ SDRME_SDR communicates directly with RTL-SDR Blog V3, RTL-SDR Blog V4, and gener
      ```powershell
      python bridge/rtlsdr/fetch_rtlsdr_dll.py
      ```
-     Or copy `x64/rtlsdr.dll` (and companion DLLs) from the official `rtl-sdr-blog` `Release.zip` into `bridge/rtlsdr/win64/`.
+     Or copy `x64/rtlsdr.dll` (and companion DLLs) from the official `rtl-sdr-blog` `Release.zip` into `bridge/rtlsdr/win64/`. Git ignores the DLLs in that folder; run the command again if they go missing.
 
 > **Why the RTL-SDR Blog driver matters for V4:** The RTL-SDR Blog V4 uses an R828D tuner with a built-in 28.8 MHz HF upconverter and triple-band input filters. Legacy Osmocom `rtlsdr.dll` builds do not initialize the V4 upconverter properly. The RTL-SDR Blog driver supports **both V4 and V3** (plus generic RTL2832U dongles).
 
