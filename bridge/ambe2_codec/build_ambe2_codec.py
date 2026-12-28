@@ -37,17 +37,22 @@ def log(msg: str) -> None:
 
 def find_compiler(explicit: str = "") -> list[str]:
     cands: list[list[str]] = []
-    if explicit:
-        cands.append(shlex.split(explicit))
-    if os.environ.get("CC"):
-        cands.append(shlex.split(os.environ["CC"]))
+    # v0.2.106-alpha: a CC / --cc value that is an existing file path (e.g. C:\mingw64\mingw64\bin\gcc.exe or a
+    # path with spaces) is used as-is; shlex.split() would strip Windows backslashes.
+    for raw in (explicit, os.environ.get("CC", "")):
+        raw = (raw or "").strip().strip('"')
+        if not raw:
+            continue
+        cands.append([raw] if os.path.isfile(raw) else shlex.split(raw, posix=(os.name != "nt")))
     cands += [["gcc"], ["clang"], ["cc"], ["zig", "cc"]]
     if os.name == "nt":
         for p in (
             r"C:\msys64\ucrt64\bin\gcc.exe",
             r"C:\msys64\mingw64\bin\gcc.exe",
             r"C:\mingw64\bin\gcc.exe",
+            r"C:\mingw64\mingw64\bin\gcc.exe",  # Windows "Extract All..." into C:\mingw64
             r"C:\winlibs\mingw64\bin\gcc.exe",
+            r"C:\winlibs\bin\gcc.exe",
         ):
             cands.append([p])
         local = os.environ.get("LOCALAPPDATA", "")
