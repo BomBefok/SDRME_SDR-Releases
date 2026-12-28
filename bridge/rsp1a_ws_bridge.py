@@ -4224,7 +4224,7 @@ class TetraCodecPipeline:
         exe = ".exe" if os.name == "nt" else ""
         self.cdec_path = os.path.join(self.codec_dir, "cdecoder" + exe)
         self.sdec_path = os.path.join(self.codec_dir, "sdecoder" + exe)
-        self.available = os.path.isfile(self.cdec_path) and os.path.isfile(self.sdec_path)
+        self.available = self._files_present()
         self.error = ""
         self.lock = threading.Lock()
         self.p1 = None
@@ -4234,6 +4234,20 @@ class TetraCodecPipeline:
         self.frames_out = 0
         self.restarts = 0
         self.running = False
+
+    def watch_paths(self):
+        """Files that must all exist before a new build is loaded (see CodecInstallWatcher)."""
+        return [[self.cdec_path, self.sdec_path]]
+
+    def _files_present(self):
+        return os.path.isfile(self.cdec_path) and os.path.isfile(self.sdec_path)
+
+    def reload(self):
+        """Looks for cdecoder / sdecoder again, so a codec built while the bridge runs works without a reconnect."""
+        self.available = self._files_present()
+        self.error = ""
+        self.restarts = 0
+        return self.status()
 
     def status(self):
         if not self.available:
@@ -4341,7 +4355,10 @@ class TetraCodecPipeline:
         return struct.pack("<690h", *block)
 
     def handle(self, cmd):
+        """Handles a WebSocket command. Returns a status dict when tetra_reload is requested."""
         name = cmd.get("cmd")
+        if name == "tetra_reload":
+            return self.reload()
         if name == "tetra_reset":
             if self.running:
                 try:
@@ -4365,6 +4382,59 @@ class TetraCodecPipeline:
             self.blocks_in += 1
         except queue.Full:
             pass  # codec fell behind; drop rather than add latency
+
+
+class CodecInstallWatcher:
+    """
+    Loads a user-built codec into the running bridge as soon as its build has finished, however the build was started
+    (External Codecs Setup, the desktop Help menu, a terminal, or files copied by hand).
+
+    add() takes: watch_paths() -> list of file groups (a group counts once all its files exist), is_ready() -> bool and
+    load() -> None. poll() runs every POLL_SECONDS. It only looks at codecs that are not ready, and loads one when its
+    files are the same in two polls in a row, so a file that the compiler is still writing is left alone. The same files
+    are tried once; a library that fails to load is tried again only after it changes.
+    """
+
+    POLL_SECONDS = 2.0
+
+    def __init__(self):
+        self.items = []
+
+    def add(self, name, watch_paths, is_ready, load):
+        self.items.append({
+            "name": name, "watch_paths": watch_paths, "is_ready": is_ready, "load": load, "seen": None,
+            # Files already there at the start were tried when the bridge started
+            "tried": self._signature(watch_paths()),
+        })
+
+    @staticmethod
+    def _signature(groups):
+        found = []
+        for group in groups:
+            try:
+                stats = [(p, os.stat(p)) for p in group]
+            except OSError:
+                continue
+            if all(st.st_size > 0 for _, st in stats):
+                found.append(tuple((p, st.st_mtime_ns, st.st_size) for p, st in stats))
+        return tuple(found)
+
+    def poll(self):
+        """Returns the names of the codecs loaded in this poll."""
+        loaded = []
+        for it in self.items:
+            if it["is_ready"]():
+                it["seen"] = None
+                continue
+            sig = self._signature(it["watch_paths"]())
+            if not sig:
+                it["tried"] = None  # removed: the same files may come back
+            elif sig != it["tried"] and sig == it["seen"]:
+                it["tried"] = sig
+                it["load"]()
+                loaded.append(it["name"])
+            it["seen"] = sig
+        return loaded
 
 
 async def run_server(args):
@@ -4512,6 +4582,29 @@ async def run_server(args):
         if cat:
             ctrl._broadcast_bytes(json.dumps({"type": "cat_status", **cat.status()}))
 
+    # Codecs built while the bridge runs are loaded without a reconnect; every web client gets the new status
+    def _load_tetra():
+        ctrl._broadcast_bytes(json.dumps({"type": "tetra_codec", **tetra.reload()}))
+
+    def _load_ambe2():
+        ctrl._broadcast_bytes(json.dumps({"type": "ambe2_codec", **ambe2.reload()}))
+
+    codec_watch = CodecInstallWatcher()
+    codec_watch.add("TETRA", tetra.watch_paths, lambda: tetra.status()["state"] == "ready", _load_tetra)
+    if ambe2:
+        codec_watch.add("AMBE+2", ambe2.watch_paths, lambda: ambe2.status()["state"] == "ready", _load_ambe2)
+    if hd:
+        codec_watch.add("HD Radio", _hd.nrsc5_watch_paths, lambda: bool(hd.lib["available"]), hd.reload)
+
+    async def _codec_watch_loop():
+        while True:
+            await asyncio.sleep(codec_watch.POLL_SECONDS)
+            try:
+                for name in codec_watch.poll():
+                    print(f"[RSP1A Bridge] {name} codec files found, loaded without a reconnect", flush=True)
+            except Exception as exc:  # the radio must keep running whatever a codec library does
+                print(f"[RSP1A Bridge] Codec check failed: {exc}", file=sys.stderr, flush=True)
+
     async def _cat_status_loop():
         while True:
             await asyncio.sleep(1.0)
@@ -4550,7 +4643,9 @@ async def run_server(args):
                 if isinstance(msg, str):
                     cmd = json.loads(msg)
                     if str(cmd.get("cmd", "")).startswith("tetra_"):
-                        tetra.handle(cmd)
+                        updated = tetra.handle(cmd)
+                        if updated is not None:
+                            ctrl._broadcast_bytes(json.dumps({"type": "tetra_codec", **updated}))
                         continue
                     if str(cmd.get("cmd", "")).startswith("ambe2_"):
                         if ambe2:
@@ -4613,11 +4708,13 @@ async def run_server(args):
         flush=True,
     )
     status_task = asyncio.create_task(_cat_status_loop())
+    codec_task = asyncio.create_task(_codec_watch_loop())
     try:
         async with websockets.serve(handler, args.host, args.port, max_size=None):
             await asyncio.Future()
     finally:
         status_task.cancel()
+        codec_task.cancel()
         if cat:
             cat.stop()
         tetra.stop()

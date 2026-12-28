@@ -339,7 +339,7 @@ def main(argv=None):
 
     self_test(bins["cdecoder"], bins["sdecoder"])
     log(f"Done. Codec installed in {BIN_DIR}")
-    log("Restart the RSP1A bridge (Disconnect, then Connect in SDRME); it will report 'TETRA codec: ready'.")
+    log("If your radio is connected in SDRME_SDR, TETRA voice turns on by itself in a few seconds.")
 
 
 if __name__ == "__main__":

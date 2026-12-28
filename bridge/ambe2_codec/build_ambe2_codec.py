@@ -193,7 +193,7 @@ def main(argv: list[str] | None = None) -> int:
         lib_path = build_shared_lib(cc, c_files, inc_dirs, out_dir)
         self_test(lib_path)
         log(f"Done! Built: {lib_path}")
-        log("Click Disconnect and then Connect in SDRME_SDR (or select the DLL in the DMR panel).")
+        log("If your radio is connected in SDRME_SDR, AMBE+2 voice turns on by itself in a few seconds.")
     except Exception as exc:
         log(f"ERROR: {exc}")
         exit_code = 1

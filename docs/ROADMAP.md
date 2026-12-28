@@ -1,10 +1,10 @@
 <!--
 Changelog (UTC):
-- 2026-12-27T23:50:00Z: Generated docs/ROADMAP.md & docs/roadmap-infographic.svg (v0.2.103-alpha) from src/data/roadmapData.ts via npm run gen:roadmap.
+- 2026-12-28T23:50:00Z: Generated docs/ROADMAP.md & docs/roadmap-infographic.svg (v0.2.107-alpha) from src/data/roadmapData.ts via npm run gen:roadmap.
 -->
 # SDRME_SDR — Visual Roadmap & System Infographic
 
-**Current version:** `v0.2.103-alpha` (2026-12-27) · **Progress:** **77 live** / **27 planned** (**74%** across 10 core subsystems)
+**Current version:** `v0.2.107-alpha` (2026-12-28) · **Progress:** **77 live** / **28 planned** (**73%** across 10 core subsystems)
 
 > **Interactive view inside the app:** Open **Settings → Roadmap** in SDRME_SDR to click any subsystem or sub-function, filter Live vs. Planned, search, inspect where each feature lives, or switch to the zoomable **Infographic Poster** view.
 
@@ -25,7 +25,7 @@ flowchart TB
   classDef platNode fill:#151933,stroke:#818cf8,stroke-width:2px,color:#f1f5f9;
 
   subgraph S1["01 · RF FRONT-END"]
-    rf_source["<b>Signal Sources & SDR Hardware</b><br/>14 live · +5 planned"]
+    rf_source["<b>Signal Sources & SDR Hardware</b><br/>14 live · +6 planned"]
   end
 
   subgraph S2["02 · TUNING & SPECTRUM"]
@@ -77,7 +77,7 @@ flowchart TB
 
 ## Stage-by-Stage Capability & Roadmap Matrix
 
-### Stage 1 · RF Front-End (14/19 Live · 74%)
+### Stage 1 · RF Front-End (14/20 Live · 70%)
 *Hardware capture, simulator & baseband I/Q input*
 
 #### Signal Sources & SDR Hardware
@@ -102,6 +102,7 @@ flowchart TB
 | 🟡 Planned | **Icom IC-R8600 (USB I/Q)** | — | Planned · Signal Source | Use the Icom IC-R8600 as a live source over its I/Q OUT USB port, up to 4.48 MHz wide. Researched only; needs a tester with the radio. |
 | 🟡 Planned | **RX888 MkII** | — | Planned · Signal Source | Use the RX888 MkII through Network SDR (Soapy) first, then directly over USB 3.0: HF up to about 64 MHz, later VHF / UHF. Researched only; needs a tester with the radio. |
 | 🟡 Planned | **Microtelecom Perseus SDR** | — | Planned · Signal Source | 14-bit direct-sampling HF receiver (10 kHz – 30 MHz, 48 kSPS – 2.0 MSPS). Usable today via SoapySDRServer + SoapyPerseus; native USB bridge driver and preselector/attenuator UI planned. |
+| 🟡 Planned | **KiwiSDR Web Receivers** | — | Planned · Signal Source | Pick a public KiwiSDR from a list and listen to HF (usually 0 to 30 MHz) over the internet, one receiver at a time. Bands outside its range are disabled, a pop-up says why a connection ended, and each owner's limits are respected. |
 | 🟡 Planned | **Full RSP Family, HackRF & Pluto** | — | Planned · RF Front-End | Remaining SDRplay controls (RSP1B LNA table, RSPduo dual-tuner / diversity mode), plus HackRF and Pluto connected directly by USB. |
 
 ### Stage 2 · Tuning & Spectrum (16/20 Live · 80%)
@@ -169,7 +170,7 @@ flowchart TB
 | ✅ Live | **M17 Digital Voice (Codec 2)** | `v0.2.76` | Demodulator → M17 mode | M17 open ham digital voice (4FSK 4800 sym/s): SRC / DST callsigns, CAN, META text / GNSS, SMS packets in the M17 Log, late entry from the LICH; Codec 2 3200 / 1600 voice decoded in the FreeDV process so the bridge audio never glitches. |
 | ✅ Live | **RTTY, NAVTEX, Maritime DSC & PSK31** | `v0.2.89` | Digital pills → RTTY / NAVTEX / DSC / PSK31 | Built-in HF text and maritime decoders with AFC, auto polarity (NORM/REV), and quick-tune frequency preset dropdowns into the shared Message Log. |
 | ✅ Live | **ADS-B 1090 MHz Radar & Flight Lookup** | `v0.2.101` | Digital pills → ADS-B | Live 1090 MHz Mode S / Extended Squitter decoder at 2.0 MSPS (auto-tunes and runs LNA/RF gain optimization in v0.2.102), CARTO Dark Matter map, custom retention (2m/10m/30m/1h/Custom), and public flight lookup card (photo, registration, model, operator, GPS-verified route, ADS-Bx & FlightAware links). |
-| ✅ Live | **2G ALE & HFDL Global Map + KML** | `v0.2.102` | Digital pills → ALE / HFDL | MIL-STD-188-141A 2G ALE decoder (8-FSK 125 Bd, Golay FEC) and ARINC 635 HFDL decoder (1800 Bd BPSK/PSK4/PSK8, verified on 6661 kHz) with interactive 16-station Global Map, Tune dropdown, Google Earth KML 2.2 export, and ADS-B-style public flight lookup card. |
+| ✅ Live | **2G ALE & HFDL Global Map + KML** | `v0.2.102` | Digital pills → ALE / HFDL | MIL-STD-188-141A 2G ALE decoder (8-FSK 125 Bd, Golay FEC) and ARINC 635 HFDL decoder (1800 Bd BPSK/PSK4/PSK8, verified on live signals) with interactive 16-station Global Map, Tune dropdown, Google Earth KML 2.2 export, and ADS-B-style public flight lookup card. |
 | ✅ Live | **Signal Identifier (Auto-ID + HF Modes)** | `v0.2.102` | Demodulator → Identify signal | Identifies WFM/NFM/AM/SSB/CW, Link-11, STANAG 4285, HFDL, 2G ALE, WEFAX (including weak charts), CODAR, OTHR, RTTY/SITOR/NAVTEX/DSC/HF 2-FSK, BPSK31, FT8/FT4, and digital voice modes — with off-center HF auto-centering and one-click Switch. |
 | 🟡 Planned | **RadioID Lookup & DMR Talker Alias** | — | Planned · Digital Voice | Offline RadioID.net database callsign lookup for DMR/P25/NXDN numeric IDs plus over-the-air DMR Talker Alias decoding. |
 | 🟡 Planned | **Built-in DRM30 (xHE-AAC)** | — | Planned · Planned Modes | Native bridge integration of Dream / drm-receiver with user-installed FDK-AAC for direct HF DRM30 audio, station labels, and Journaline text. |

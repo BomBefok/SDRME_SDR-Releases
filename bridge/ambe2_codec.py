@@ -202,6 +202,12 @@ class Ambe2CodecPipeline:
                 self.lib_path = found
                 self.error = f"Could not load AMBE+2 library ({found}): {exc}"
 
+    def watch_paths(self) -> List[List[str]]:
+        """Places where a newly built library can appear (see CodecInstallWatcher in rsp1a_ws_bridge.py)."""
+        saved = _read_path_override(self.codec_dir)
+        paths = ([saved] if saved else []) + [os.path.join(self.codec_dir, n) for n in _candidate_names()]
+        return [[p] for p in paths]
+
     def reload(self, explicit_path: Optional[str] = None) -> Dict:
         """Reload the external library, optionally persisting a new path override."""
         if explicit_path is not None:

@@ -107,6 +107,14 @@ def find_libnrsc5():
     return found or None
 
 
+def nrsc5_watch_paths():
+    """Places where a newly built libnrsc5 can appear (no system-wide search: this runs every 2 seconds)."""
+    override = _read_path_override()
+    paths = [override] if override else []
+    paths += [os.path.join(d, name) for d in nrsc5_search_dirs() for name in _lib_names()]
+    return [[p] for p in paths]
+
+
 def _import_wrapper():
     """nrsc5's own ctypes wrapper (bridge/nrsc5/nrsc5.py, copied from the same nrsc5 commit as the library)."""
     if NRSC5_DIR not in sys.path:
