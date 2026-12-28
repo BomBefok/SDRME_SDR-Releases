@@ -172,6 +172,13 @@ Changelog (UTC):
 -->
 # Release Notes — SDRME_SDR
 
+## v0.2.106-alpha (2026-12-28) — External Codecs Setup Fixes & Compact Spectrum Rail
+
+- **Fixed: Electron JavaScript error when clicking Open folder / Select DLL in External Codecs Setup.** The desktop app now wires Electron's native `shell.openPath()` and `dialog.showOpenDialog()` directly into the local server instead of spawning `explorer` or `powershell.exe` without an error handler (which could raise an uncaught *"A JavaScript error occurred in the main process"* dialog on Windows 11). All remaining background `spawn()` helpers also resolve full `%SystemRoot%` paths and attach `.on('error')` listeners, and any pick/open error is shown cleanly inside the modal.
+- **Fixed: Missing "Check again" label on Windows & improved compiler / WinGet detection.** The Step 1 **Check again** button now always shows its text label on Windows (AMBE+2, HD Radio, and TETRA tabs) and reports a helpful message if clicked while no compiler is found. Added a **Browse…** button to pick `gcc.exe` manually, direct `%LOCALAPPDATA%\Microsoft\WindowsApps\winget.exe` detection on Windows 10/11, and automatic detection of double-nested WinLibs extractions (`C:\mingw64\mingw64\bin\gcc.exe`, `C:\winlibs\bin\gcc.exe`, and `Downloads`/`Desktop` extractions).
+- **Improved: Visible codec folder path & Copy path button.** The exact folder path (`%LOCALAPPDATA%\SDRME_SDR\ambe2_codec\bin` / `nrsc5`) is now shown right next to **Select DLL…** and **Open folder** with a one-click **Copy path** button so users who already have a 64-bit `libmbe.dll` or `libnrsc5.dll` know immediately where to place it.
+- **Fixed: Bottom-right spectrum controls clipped on shorter or scaled displays.** Lowered `VerticalSlider`'s minimum track height and tightened the right-edge **Auto / Zoom / Floor / Range** rail spacing (`min-h-0`, `overflow-hidden`, `shrink-0` labels/readouts) so the entire spectrum control rail fits cleanly on 1366×768 and 150%-scaled Windows 11 laptop screens.
+
 ## v0.2.105-alpha (2026-12-27) — Small-Screen First-Run Modal Fix & AppImageHub Polish
 
 - **Fixed: First-run External Codecs & Licensing notice clipped on shorter screens.** Made `Ambe2NoticeModal` flex-constrained to `max-h-[92vh]` with a scrollable body and fixed (`shrink-0`) header & footer so the title, close `X` button, *Do not show this again* checkbox, and **Continue** button are always visible on 720p/768p laptops and scaled displays.

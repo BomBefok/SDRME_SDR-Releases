@@ -560,11 +560,11 @@ Due to DVSI's US patent **US 8,359,197 B2** (listed as active in the US until **
 - **What always works built-in:** RF demodulation, sync, Color Code, Timeslot, Talkgroup, Source ID, Callsign, RAN, P25 Phase 2 trunk following, **P25 Phase 1 (IMBE)** voice, **D-Star (original AMBE 3600x2400)** voice, **YSF Voice FR (VW)** voice, **M17 (Codec 2)** voice, and **FreeDV (Codec 2 / RADE)** voice.
 - **Option 1 — Guided 1-click build (Windows / Linux / macOS, if permitted in your jurisdiction):**
   1. Click **Setup / Install…** in the `DMR` / `YSF` / `NXDN` / `P25` banner → **AMBE+2** tab. (Desktop app shortcut: **Help > External AMBE+2 Vocoder...**.)
-  2. If Step 1 (**Free C Compiler**) is not ready yet, click **Install Free C Compiler** on Windows (installs **WinLibs GCC** automatically in ~1–2 min with no reboot), or copy the one-line command shown for Linux/macOS. *(If WinGet is unavailable on Windows, use the **Download WinLibs…** link shown in Step 1.)*
+  2. If Step 1 (**Free C Compiler**) is not ready yet, click **Install Free C Compiler** on Windows (installs **WinLibs GCC** automatically in ~1–2 min with no reboot), or copy the one-line command shown for Linux/macOS. *(If WinGet is unavailable on Windows, use the **Download WinLibs…** link shown in Step 1, extract it, and click **Check again** — or click **Browse…** to point directly at `gcc.exe` inside its `bin` folder.)*
   3. Click **Build AMBE+2** — it compiles `libmbe` locally (~1–2 min) and reloads automatically in the bridge when finished.
   - *(Manual option: expand **Advanced / Manual commands** in the dialog if you prefer `winget install BrechtSanders.WinLibs.POSIX.UCRT`.)*
 - **Option 2 — Use an existing compiled library:**
-  - Obtain or compile [`mbelib`](https://github.com/szechyjs/mbelib) (or `mbelib-neo`) yourself into `libmbe.dll` / `libmbe.so`, then click **Select mbelib DLL…** in the mode panel (or **Setup / Install…** → **AMBE+2** → **Select libmbe DLL…**).
+  - Obtain or compile [`mbelib`](https://github.com/szechyjs/mbelib) (or `mbelib-neo`) yourself into a **64-bit** `libmbe.dll` / `libmbe.so`, then click **Select DLL…** in **External Codecs Setup** (or click **Open folder** / **Copy path** to drop it into `%LOCALAPPDATA%\SDRME_SDR\ambe2_codec\bin` on Windows).
   - Or switch **Digital Audio** to **Raw** to route discriminator audio to external software.
 
 ### HD Radio (FM & AM/MW — `libnrsc5`)

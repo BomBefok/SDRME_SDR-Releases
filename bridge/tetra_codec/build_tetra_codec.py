@@ -200,14 +200,17 @@ def fallback_srcs(src, prog):
 
 def find_compiler(explicit):
     cands = []
-    if explicit:
-        cands.append(explicit.split())
-    if os.environ.get("CC"):
-        cands.append(os.environ["CC"].split())
+    # v0.2.106-alpha: a CC / --cc value that is an existing file path (may contain spaces) is used as-is
+    for raw in (explicit, os.environ.get("CC", "")):
+        raw = (raw or "").strip().strip('"')
+        if not raw:
+            continue
+        cands.append([raw] if os.path.isfile(raw) else raw.split())
     cands += [["gcc"], ["clang"], ["cc"], ["zig", "cc"]]
     if os.name == "nt":
         for p in (r"C:\msys64\ucrt64\bin\gcc.exe", r"C:\msys64\mingw64\bin\gcc.exe",
-                  r"C:\mingw64\bin\gcc.exe", r"C:\winlibs\mingw64\bin\gcc.exe"):
+                  r"C:\mingw64\bin\gcc.exe", r"C:\mingw64\mingw64\bin\gcc.exe",
+                  r"C:\winlibs\mingw64\bin\gcc.exe", r"C:\winlibs\bin\gcc.exe"):
             cands.append([p])
         local = os.environ.get("LOCALAPPDATA", "")
         pkgs = os.path.join(local, "Microsoft", "WinGet", "Packages")
