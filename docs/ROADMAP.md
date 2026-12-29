@@ -1,10 +1,10 @@
 <!--
 Changelog (UTC):
-- 2026-12-28T23:50:00Z: Generated docs/ROADMAP.md & docs/roadmap-infographic.svg (v0.2.107-alpha) from src/data/roadmapData.ts via npm run gen:roadmap.
+- 2026-12-29T23:50:00Z: Generated docs/ROADMAP.md & docs/roadmap-infographic.svg (v0.2.108-alpha) from src/data/roadmapData.ts via npm run gen:roadmap.
 -->
 # SDRME_SDR — Visual Roadmap & System Infographic
 
-**Current version:** `v0.2.107-alpha` (2026-12-28) · **Progress:** **77 live** / **28 planned** (**73%** across 10 core subsystems)
+**Current version:** `v0.2.108-alpha` (2026-12-29) · **Progress:** **79 live** / **28 planned** (**74%** across 10 core subsystems)
 
 > **Interactive view inside the app:** Open **Settings → Roadmap** in SDRME_SDR to click any subsystem or sub-function, filter Live vs. Planned, search, inspect where each feature lives, or switch to the zoomable **Infographic Poster** view.
 
@@ -25,7 +25,7 @@ flowchart TB
   classDef platNode fill:#151933,stroke:#818cf8,stroke-width:2px,color:#f1f5f9;
 
   subgraph S1["01 · RF FRONT-END"]
-    rf_source["<b>Signal Sources & SDR Hardware</b><br/>14 live · +6 planned"]
+    rf_source["<b>Signal Sources & SDR Hardware</b><br/>16 live · +5 planned"]
   end
 
   subgraph S2["02 · TUNING & SPECTRUM"]
@@ -35,7 +35,7 @@ flowchart TB
 
   subgraph S3["03 · DEMODULATION & DSP"]
     analog_demod["<b>Analog Demodulators & HD Radio</b><br/>5 live · +2 planned"]
-    digital_decoders["<b>Digital Voice & Data Decoders</b><br/>15 live · +5 planned"]
+    digital_decoders["<b>Digital Voice & Data Decoders</b><br/>15 live · +6 planned"]
     audio_dsp["<b>Noise Filter, Squelch & Audio Out</b><br/>7 live"]
   end
 
@@ -77,7 +77,7 @@ flowchart TB
 
 ## Stage-by-Stage Capability & Roadmap Matrix
 
-### Stage 1 · RF Front-End (14/20 Live · 70%)
+### Stage 1 · RF Front-End (16/21 Live · 76%)
 *Hardware capture, simulator & baseband I/Q input*
 
 #### Signal Sources & SDR Hardware
@@ -87,6 +87,8 @@ flowchart TB
 | ✅ Live | **RSP1A Native Bridge** | `v0.1.1` | Left panel → Signal Source → SDR Live | Direct native sdrplay_api.dll / SDRplayAPIService connection with one-click Connect, stream watchdog, and dedicated waterfall FFT thread. |
 | ✅ Live | **RTL-SDR Blog V3 / V4** | `v0.2.62` | Left panel → Signal Source → SDR Live → Hardware | Native ctypes rtlsdr.dll / librtlsdr driver + rtl_tcp relay supporting RTL-SDR Blog V4 (built-in 28.8 MHz HF upconverter, 500 kHz – 1.76 GHz) and V3 (auto Q-branch Direct Sampling <24 MHz), exact hardware gain table, Tuner & RTL Digital AGC, PPM calibration, and 4.5 V Bias-T. |
 | ✅ Live | **Network SDR Sources (rtl_tcp, rsp_tcp, SpyServer, SoapyRemote)** | `v0.2.95` | Left panel → Signal Source → SDR Live → Hardware → Network SDR | Receive from a radio on another device, such as a Raspberry Pi, by host or IP address and port: rtl_tcp (RTL-SDR), rsp_tcp (SDRplay), SpyServer (Airspy One / HF+ / RTL-SDR) and SoapyRemote (in the installers since v0.2.96). The address is remembered. rtl_tcp confirmed live; the others checked with simulated radios. |
+| ✅ Live | **Signal Source in the Top Bar** | `v0.2.108-alpha` | Top bar | The top bar always shows which source is in use (radio, network radio, KiwiSDR, I/Q file) and whether it is live, connecting, failed or off. |
+| ✅ Live | **KiwiSDR Web Receivers** | `v0.2.108-alpha` | Left panel → Signal Source → SDR Live → Hardware → KiwiSDR | Listen to HF (usually 0 to 30 MHz) through a public KiwiSDR on the internet, picked from a list, on a world map or by address. Bands outside its range are off, a pop-up says why a connection ended, and each owner's limits are kept. Confirmed with real receivers. |
 | ✅ Live | **Airspy HF+ / R2 / Mini (USB)** | `v0.2.98` | Left panel → Signal Source → SDR Live → Hardware | Airspy HF+, HF+ Discovery, R2 and Mini connected by USB, library included: AGC, attenuator and preamp (HF+), linearity / sensitivity gain and Bias-T (R2 / Mini), bandwidth list from the radio, SpyVerter for HF on an R2 / Mini. Checked with simulated radios. |
 | ✅ Live | **Upconverter Offset (Ham It Up, SpyVerter)** | `v0.2.98` | Left panel → Signal Source → SDR Live → Upconverter offset | Frequency offset for a converter in the antenna line: 125 MHz (NooElec Ham It Up), 120 MHz (SpyVerter) or any value in MHz. The app shows the frequency on the air; only the radio is tuned to the converted one. Checked with a simulated radio. |
 | ✅ Live | **SDRplay RSPdx / RSPdx-R2** | `v0.2.77` | Left panel → Signal Source → SDR Live | Antenna A / B / C, HDR mode below 2 MHz (fixed HDR tuner frequency, spectrum kept on the app's axis), RSPdx LNA tables (19–28 states), Bias-T on port B, MW/FM & DAB notches, and opening the SDRplay radio picked under Hardware. |
@@ -102,7 +104,6 @@ flowchart TB
 | 🟡 Planned | **Icom IC-R8600 (USB I/Q)** | — | Planned · Signal Source | Use the Icom IC-R8600 as a live source over its I/Q OUT USB port, up to 4.48 MHz wide. Researched only; needs a tester with the radio. |
 | 🟡 Planned | **RX888 MkII** | — | Planned · Signal Source | Use the RX888 MkII through Network SDR (Soapy) first, then directly over USB 3.0: HF up to about 64 MHz, later VHF / UHF. Researched only; needs a tester with the radio. |
 | 🟡 Planned | **Microtelecom Perseus SDR** | — | Planned · Signal Source | 14-bit direct-sampling HF receiver (10 kHz – 30 MHz, 48 kSPS – 2.0 MSPS). Usable today via SoapySDRServer + SoapyPerseus; native USB bridge driver and preselector/attenuator UI planned. |
-| 🟡 Planned | **KiwiSDR Web Receivers** | — | Planned · Signal Source | Pick a public KiwiSDR from a list and listen to HF (usually 0 to 30 MHz) over the internet, one receiver at a time. Bands outside its range are disabled, a pop-up says why a connection ended, and each owner's limits are respected. |
 | 🟡 Planned | **Full RSP Family, HackRF & Pluto** | — | Planned · RF Front-End | Remaining SDRplay controls (RSP1B LNA table, RSPduo dual-tuner / diversity mode), plus HackRF and Pluto connected directly by USB. |
 
 ### Stage 2 · Tuning & Spectrum (16/20 Live · 80%)
@@ -138,7 +139,7 @@ flowchart TB
 | 🟡 Planned | **Spectrum / Waterfall in Its Own Window** | — | Planned · Display | Pop out the spectrum and waterfall to another monitor, and Back. Needs care so that drawing on a large monitor never causes audio gaps. |
 | 🟡 Planned | **Signal History Plotter & 3D Orbit** | — | Planned · Display | Dedicated Signal History window plotting 50 ms RSSI/SNR fading curves with CSV export, plus interactive 3D camera yaw orbit and FFT window choices. |
 
-### Stage 3 · Demodulation & DSP (27/34 Live · 79%)
+### Stage 3 · Demodulation & DSP (27/35 Live · 77%)
 *Analog modes, digital voice/data decoders & audio cleanup*
 
 #### Analog Demodulators & HD Radio
@@ -175,6 +176,7 @@ flowchart TB
 | 🟡 Planned | **RadioID Lookup & DMR Talker Alias** | — | Planned · Digital Voice | Offline RadioID.net database callsign lookup for DMR/P25/NXDN numeric IDs plus over-the-air DMR Talker Alias decoding. |
 | 🟡 Planned | **Built-in DRM30 (xHE-AAC)** | — | Planned · Planned Modes | Native bridge integration of Dream / drm-receiver with user-installed FDK-AAC for direct HF DRM30 audio, station labels, and Journaline text. |
 | 🟡 Planned | **VHF ACARS, VDL Mode 2 & FLEX Pagers** | — | Planned · Planned Modes | VHF airband data decoders (ACARS, VDL Mode 2) and US 929–932 MHz FLEX pagers (ADS-B and HFDL are live in v0.2.101/v0.2.102). |
+| 🟡 Planned | **AIS Ship Tracking** | — | Planned · Planned Modes | Future enhancement: AIS decoder on VHF 161.975 / 162.025 MHz (9600 bps GMSK) with ship name, position and course. Not the same as DSC (live); it can use the same ship lookup. |
 | 🟡 Planned | **MSK144 Meteor Scatter** | — | Planned · Planned Modes | Future enhancement: MSK144 meteor scatter pings on 6 m / 2 m (FT8/FT4/WSPR live since v0.2.81; RTTY/NAVTEX/DSC/PSK31 live since v0.2.89). |
 | 🟡 Planned | **mbelib-neo Bad-Frame & DVSI Dongle** | — | Planned · Vocoders & Codecs | TIA-spec adaptive bad-frame smoothing, BER muting, AMBE tone frames, optional USB-3000/3003 hardware dongle support, and neural MBE enhancement. |
 

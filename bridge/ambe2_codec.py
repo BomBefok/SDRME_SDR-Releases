@@ -24,6 +24,8 @@ SAMPLES_PER_FRAME = 160
 PCM_BYTES = SAMPLES_PER_FRAME * 2  # 20 ms at 8 kHz, int16 LE
 MBE_PARMS_BUF_SIZE = 4096  # generously oversized for ABI safety across mbelib 1.3.0 & mbelib-neo
 
+MBE_FLOAT_GAIN = 7.0  # mbelib float output -> int16 level, as in mbe_floattoshort()
+
 PATH_OVERRIDE_FILE = "ambe2_path.txt"
 
 
@@ -80,23 +82,18 @@ def find_library(codec_dir: str, explicit_path: Optional[str] = None) -> str:
 
 
 def _floats_to_int16_pcm(aout: List[float]) -> bytes:
-    """Convert 160 float samples to little-endian int16 PCM.
+    """Convert 160 float samples of a ...Framef / ...Dataf call to little-endian int16 PCM.
 
-    Standard C mbelib outputs roughly [-32767, +32767]; if a build outputs normalized
-    [-1.0, +1.0] floats, scale them up to int16 range.
+    The float output of mbelib and mbelib-neo is 1/7 of the int16 level: their own mbe_floattoshort() multiplies
+    by 7. The same fixed gain is used here for every frame. Never guess the scale from a frame's peak: a frame of
+    near silence would come out at full scale, and the voice auto gain in the app would then turn the speech down.
     """
-    peak = max((abs(float(x)) for x in aout), default=0.0)
-    scale = 32767.0 if (0.0 < peak <= 2.0) else 1.0
     out = [0] * SAMPLES_PER_FRAME
     for i in range(SAMPLES_PER_FRAME):
-        v = float(aout[i]) * scale
+        v = float(aout[i]) * MBE_FLOAT_GAIN
         if v != v:  # NaN guard
             v = 0.0
-        elif v > 32767.0:
-            v = 32767.0
-        elif v < -32768.0:
-            v = -32768.0
-        out[i] = int(round(v))
+        out[i] = int(round(max(-32768.0, min(32767.0, v))))
     return struct.pack(f"<{SAMPLES_PER_FRAME}h", *out)
 
 
