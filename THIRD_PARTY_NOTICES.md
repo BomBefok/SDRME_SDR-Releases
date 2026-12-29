@@ -11,6 +11,7 @@ Changelog (UTC):
 - 2026-12-28T19:29:00Z: KiwiSDR public list and receivers (online service)
 - 2026-12-28T19:56:00Z: KiwiSDR licence review: server, kiwiclient and Dyatlov listed as references; note about the list data
 - 2026-12-28T20:08:00Z: world-atlas / Natural Earth (map of the KiwiSDR receivers)
+- 2026-12-29T18:00:00Z: PlutoSDR: libiio 1.0 and the four DLLs it loads (Windows, bridge/pluto/win64)
 -->
 # Third-party notices and licences
 
@@ -82,6 +83,11 @@ Notes:
 | libairspy 1.0.12 (airspy.dll) | Airspy R2 / Mini | BSD-3-Clause, MIT | https://github.com/airspy/airspyone_host commit `bd15be38` (before the 2025-06-11 licence change of later versions); same script |
 | inside airspyhf.dll and airspy.dll: libusb 1.0.27 | USB | LGPL-2.1 | https://github.com/libusb/libusb/releases/tag/v1.0.27; the same script relinks the DLLs |
 | RTL-SDR Blog driver (rtlsdr.dll) | RTL-SDR Blog V3 / V4 | GPL-2.0-or-later | https://github.com/rtlsdrblog/rtl-sdr-blog, the release the installer build downloaded |
+| libiio 1.0.0 (libiio1.dll) | PlutoSDR (ADALM-Pluto) over its USB network adapter | LGPL-2.1-or-later (check the licence file shipped with the build) | https://github.com/analogdevicesinc/libiio; the copies in `bridge/pluto/win64/`; the driver uses its 1.0 API, `bridge/pluto_driver.py` |
+| inside libiio1.dll: libusb 1.0.27 (libusb-1.0.dll) | USB backend of libiio | LGPL-2.1-or-later (check the licence file) | https://github.com/libusb/libusb/releases/tag/v1.0.27 |
+| inside libiio1.dll: libserialport (libserialport.dll) | Serial backend of libiio | LGPL-3.0-or-later (check the licence file) | https://sigrok.org/wiki/Libserialport |
+| inside libiio1.dll: libxml2 2.9.14 (libxml2.dll) | XML context description | MIT | https://gitlab.gnome.org/GNOME/libxml2 |
+| inside libiio1.dll: zstd 1.5.6 (libzstd.dll) | Compression used by libiio | BSD-3-Clause (zstd is also offered under GPL-2.0; BSD chosen) | https://github.com/facebook/zstd |
 
 **Linux AppImage / .deb (v0.2.83-alpha)** ("Linux build: system libraries from Ubuntu 22.04" in Settings > Licences) ship the same parts built for Linux (`libcodec2.so`,
 `librade.so`, `libftx.so`, `libsoapyremote.so`, `libairspyhf.so`, `libairspy.so`, from the same commits) plus:

@@ -37,7 +37,7 @@
 
 ---
 
-**SDRMe Spectrum (`SDRME_SDR`)** turns your **SDRplay RSP1A / RSPdx**, **RTL-SDR Blog V3 / V4** or **Airspy HF+ / R2 / Mini** (or, without any radio, a public **KiwiSDR** web receiver) into a full-featured tabletop communications receiver — with a 60 FPS GPU waterfall, 20 one-click RF bands, `Ctrl+Z` frequency history, built-in **FT8 / FT4 / WSPR** (+ GridTracker 2, PSK Reporter & WSPRnet), **P25 Phase 1 / D-STAR / M17 / FreeDV** voice, **optional external codecs** (**AMBE+2**, **HD Radio `libnrsc5`**, **ETSI TETRA** via a guided 1-click setup wizard), AI noise filters, and offline Whisper voice transcription.
+**SDRMe Spectrum (`SDRME_SDR`)** turns your **SDRplay RSP1A / RSPdx**, **RTL-SDR Blog V3 / V4**, **Airspy HF+ / R2 / Mini** or **PlutoSDR** (or, without any radio, a public **KiwiSDR** web receiver) into a full-featured tabletop communications receiver — with a 60 FPS GPU waterfall, 20 one-click RF bands, `Ctrl+Z` frequency history, built-in **FT8 / FT4 / WSPR** (+ GridTracker 2, PSK Reporter & WSPRnet), **P25 Phase 1 / D-STAR / M17 / FreeDV** voice, **optional external codecs** (**AMBE+2**, **HD Radio `libnrsc5`**, **ETSI TETRA** via a guided 1-click setup wizard), AI noise filters, and offline Whisper voice transcription.
 
 <p align="center">
   <img src="docs/guide/snap-main-overview.png" alt="SDRMe Spectrum Main Screen" width="96%" />
