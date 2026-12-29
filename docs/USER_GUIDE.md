@@ -1,6 +1,6 @@
 # SDRMe Spectrum — Beginner's User Manual
 
-Welcome to **SDRMe Spectrum** (`SDRME_SDR`, version **0.2.108-alpha**)!
+Welcome to **SDRMe Spectrum** (`SDRME_SDR`, version **0.2.109-alpha**)!
 
 Whether this is your very first Software Defined Radio (SDR) or you have been listening to the airwaves for years, this manual walks you through everything in plain, everyday language. You can read it right inside the app (**Settings > Help** or press **F1**), view it on GitHub, or click **Print / Save PDF** at the top of the Help screen to keep a printable copy by your desk.
 
@@ -446,7 +446,7 @@ Click the **Digital** pill under the frequency display to reveal all built-in di
 - **D-STAR, M17, FreeDV, P25 Phase 1 & YSF VW** — Built-in voice decoding works out of the box (expired or open, patent-free codecs). Callsigns, talkgroups, and IDs appear in the status strip underneath the dial.
 - **FreeDV on HF** — Try **14.236 MHz** or **7.174 MHz**, always USB. Leave **FreeDV mode** on **Auto**: it finds RADE V2 (what FreeDV 3.0 stations send), RADE V1, 700D, 700E and 1600. The station's callsign appears in **Heard** after 5 to 10 seconds in RADE V2, or at the end of an over in RADE V1.
 - **POCSAG** — Decodes local pager traffic into the scrollable **POCSAG Pages** log.
-- **TETRA** — Decodes control channels and calls; to hear clear TETRA voice, click **Setup / Install…** in the TETRA banner (or see [TETRA voice in the desktop app](#tetra-voice-in-the-desktop-app) below).
+- **TETRA** — Decodes control channels and calls. With **Follow calls** on (button under the TETRA mode), the receiver goes to the frequency a call uses and comes back when it ends. Encrypted calls cannot be heard or followed: the frequency stays where you put it and the strip shows `(encrypted)`. Switch **Follow calls** off to never leave your frequency; the choice is remembered. To hear clear TETRA voice, click **Setup / Install…** in the TETRA banner (or see [TETRA voice in the desktop app](#tetra-voice-in-the-desktop-app) below).
 - **DMR, YSF (DN / V-D1), NXDN & P25 Phase 2** — Sync, metadata, and trunk following work built-in; AMBE+2 voice uses an optional external user-supplied `mbelib` library. Click **Setup / Install…** in the mode banner or see [Installing External Codecs](#installing-external-codecs-ambe2-hd-radio--tetra).
 
 ### TETRA voice in the desktop app

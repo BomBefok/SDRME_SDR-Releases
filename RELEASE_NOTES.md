@@ -190,8 +190,16 @@ Changelog (UTC):
 - 2026-12-28T22:09:00Z: Next version (branch fix/network-sdr-address-and-stale-bridge): External Codecs Setup no longer stays on "Building" after a finished build while a radio is connected (its 3 s check was restarted by every render).
 - 2026-12-28T21:58:00Z: Next version (branch fix/network-sdr-address-and-stale-bridge): external codec setup works on Linux (one-click build tools, visible build windows), a second Connect no longer stops both starts, the log names a crashed or hanging bridge
 - 2026-12-29T00:40:00Z: Released as v0.2.108-alpha (PRs 98 to 102): the "next version" notes are now the v0.2.108-alpha section
+- 2026-12-29T01:40:00Z: Next version (branch fix/tetra-follow-random-retune, not released yet): TETRA Follow calls no longer jumps to random frequencies on encrypted networks (public issue 18; `npm run test:tetra-follow`)
+- 2026-12-29T02:15:00Z: Released as v0.2.109-alpha (PR 104): version numbers
 -->
 # Release Notes — SDRME_SDR
+
+## v0.2.109-alpha (2026-12-29) — TETRA Follow Calls Fix
+
+- **TETRA: no more jumps to random frequencies.** On an encrypted TETRA network, **Follow calls** could retune the radio to a frequency that has nothing to do with the network, again and again (public issue 18, Windows and Linux). An encrypted call also hides which channel it uses, and the app read those hidden bits as a frequency. Now it stays on your frequency and shows the call as encrypted. Calls that are not encrypted are still followed.
+- **Extra checks before following a TETRA call.** The network's main carrier must be known, the new frequency must lie within 20 MHz of it, and calls handed to another cell are not followed.
+- **The Follow calls switch is remembered.** Before, it was on again at every start. Frequencies visited by Follow calls no longer fill the frequency history.
 
 ## v0.2.108-alpha (2026-12-29) — KiwiSDR Web Receivers, DSC Ship Lookup, Voice Volume & Linux Fixes
 

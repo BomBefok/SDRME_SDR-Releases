@@ -1,10 +1,10 @@
 <!--
 Changelog (UTC):
-- 2026-12-29T23:50:00Z: Generated docs/ROADMAP.md & docs/roadmap-infographic.svg (v0.2.108-alpha) from src/data/roadmapData.ts via npm run gen:roadmap.
+- 2026-12-29T23:50:00Z: Generated docs/ROADMAP.md & docs/roadmap-infographic.svg (v0.2.109-alpha) from src/data/roadmapData.ts via npm run gen:roadmap.
 -->
 # SDRME_SDR — Visual Roadmap & System Infographic
 
-**Current version:** `v0.2.108-alpha` (2026-12-29) · **Progress:** **79 live** / **28 planned** (**74%** across 10 core subsystems)
+**Current version:** `v0.2.109-alpha` (2026-12-29) · **Progress:** **79 live** / **28 planned** (**74%** across 10 core subsystems)
 
 > **Interactive view inside the app:** Open **Settings → Roadmap** in SDRME_SDR to click any subsystem or sub-function, filter Live vs. Planned, search, inspect where each feature lives, or switch to the zoomable **Infographic Poster** view.
 
