@@ -12,7 +12,7 @@
 
 <p align="center">
   <a href="https://github.com/luisnjusa/SDRME_SDR-Releases/releases">
-    <img src="https://img.shields.io/badge/Download-Latest%20Release%20(v0.2.107--alpha)-0284c7?style=for-the-badge&logo=github" alt="Download Latest Release" />
+    <img src="https://img.shields.io/badge/Download-Latest%20Release%20(v0.2.108--alpha)-0284c7?style=for-the-badge&logo=github" alt="Download Latest Release" />
   </a>
   <a href="docs/USER_GUIDE.md">
     <img src="https://img.shields.io/badge/Read-Beginner's%20User%20Manual-059669?style=for-the-badge&logo=readthedocs&logoColor=white" alt="Beginner's User Manual" />
@@ -37,7 +37,7 @@
 
 ---
 
-**SDRMe Spectrum (`SDRME_SDR`)** turns your **SDRplay RSP1A / RSPdx**, **RTL-SDR Blog V3 / V4** or **Airspy HF+ / R2 / Mini** into a full-featured tabletop communications receiver — with a 60 FPS GPU waterfall, 20 one-click RF bands, `Ctrl+Z` frequency history, built-in **FT8 / FT4 / WSPR** (+ GridTracker 2, PSK Reporter & WSPRnet), **P25 Phase 1 / D-STAR / M17 / FreeDV** voice, **optional external codecs** (**AMBE+2**, **HD Radio `libnrsc5`**, **ETSI TETRA** via a guided 1-click setup wizard), AI noise filters, and offline Whisper voice transcription.
+**SDRMe Spectrum (`SDRME_SDR`)** turns your **SDRplay RSP1A / RSPdx**, **RTL-SDR Blog V3 / V4** or **Airspy HF+ / R2 / Mini** (or, without any radio, a public **KiwiSDR** web receiver) into a full-featured tabletop communications receiver — with a 60 FPS GPU waterfall, 20 one-click RF bands, `Ctrl+Z` frequency history, built-in **FT8 / FT4 / WSPR** (+ GridTracker 2, PSK Reporter & WSPRnet), **P25 Phase 1 / D-STAR / M17 / FreeDV** voice, **optional external codecs** (**AMBE+2**, **HD Radio `libnrsc5`**, **ETSI TETRA** via a guided 1-click setup wizard), AI noise filters, and offline Whisper voice transcription.
 
 <p align="center">
   <img src="docs/guide/snap-main-overview.png" alt="SDRMe Spectrum Main Screen" width="96%" />
@@ -51,15 +51,15 @@ Grab the latest standalone desktop installer from the **[Releases page](https://
 
 | Platform | Download | How to Install |
 |---|---|---|
-| **Windows 10 / 11 (64-bit)** | `SDRME_SDR-Setup-0.2.107-alpha-x64.exe` *(installer)* or `SDRME_SDR-0.2.107-alpha-win-x64-portable.zip` *(portable)* | Run the installer (*More info → Run anyway* if SmartScreen prompts), or unzip the portable archive and run `SDRME_SDR.exe` — no installer needed. |
-| **Linux (64-bit / x86_64)** | `SDRME_SDR-0.2.107-alpha-x86_64.AppImage` / `SDRME_SDR-0.2.107-alpha-linux-amd64.deb` | Make the AppImage executable and run it, or install the `.deb` package on Ubuntu / Debian / Mint. |
+| **Windows 10 / 11 (64-bit)** | `SDRME_SDR-Setup-0.2.108-alpha-x64.exe` *(installer)* or `SDRME_SDR-0.2.108-alpha-win-x64-portable.zip` *(portable)* | Run the installer (*More info → Run anyway* if SmartScreen prompts), or unzip the portable archive and run `SDRME_SDR.exe` — no installer needed. |
+| **Linux (64-bit / x86_64: Ubuntu 22.04+, Debian 12+, Mint 21+)** | `SDRME_SDR-0.2.108-alpha-x86_64.AppImage` / `SDRME_SDR-0.2.108-alpha-linux-amd64.deb` | Make the AppImage executable and run it, or install the `.deb` package on Ubuntu / Debian / Mint. |
 
 ### Minimum & Recommended PC Requirements
 
 | Component | Minimum | Recommended |
 |---|---|---|
 | **OS** | Windows 10 / 11 (64-bit) | Windows 10 / 11 (64-bit) |
-| **CPU** | Dual-core 64-bit (Core i3 / Ryzen 3) | Quad-core 64-bit (Core i5 / Ryzen 5+) for wide spans, multi-RX, DeepFilter 3 & Whisper |
+| **CPU** | Dual-core 64-bit Intel / AMD (Core i3 / Ryzen 3; older ones with SSE3 work with small bandwidths) | Quad-core 64-bit (Core i5 / Ryzen 5+) for wide spans, multi-RX, DeepFilter 3 & Whisper |
 | **RAM** | 4 GB | 8 GB+ |
 | **Graphics** | WebGL2-capable GPU / integrated graphics | Hardware-accelerated WebGL2 GPU (60 FPS waterfall & 3D spectrum) |
 | **Storage** | ~600 MB free | 1 GB+ free (for optional neural/Whisper models & recordings) |
@@ -124,6 +124,8 @@ After clicking **Connect** under **Signal Source → SDR Live**, an **Antenna** 
 - **Multi-Monitor** — Open decoded text, FT8/FT4, transcription, pictures, the Frequency Manager and the shortwave schedule in their own windows, on any monitor, with a see-through slider.
 - **Airspy & Upconverters** — Airspy HF+ / R2 / Mini on USB, and a frequency offset for the Ham It Up and SpyVerter. *(Airspy is tested with simulated radios only so far; reports are welcome.)*
 - **Network SDR** — Use a radio on another device, such as a Raspberry Pi, through `rtl_tcp`, `rsp_tcp`, SpyServer or SoapyRemote.
+- **KiwiSDR Web Receivers (new)** — No radio? Listen to HF through public receivers shared on the internet, picked from a list or a world map.
+- **Maritime DSC Ship Lookup (new)** — Click a ship number in the DSC log for its name, type, flag and photo (from Wikidata / Wikimedia Commons, where available).
 - **FT8 / FT4 / WSPR** — Built-in FT8/FT4 decoder (+ JT65, JT9, JT4, Q65, FST4, FST4W & WSPR with WSJT-X installed), **GridTracker 2** UDP, opt-in **PSK Reporter** & **WSPRnet**, and automatic filter bypass/restore.
 - **Audio Cleanup & AI** — Adaptive Noise Filter, **Smart (RNNoise)** & **Super (DeepFilterNet 3)** AI voice filters, Impulse & Wideband Noise Blankers, Auto/I-Q Notch, and offline Whisper **Voice Transcription & Translation**.
 - **Station Tools** — Up to **6 simultaneous receivers**, **EiBi Shortwave Schedule** (names stations live on screen), Audio MP3, Screen MP4, I/Q WAV recording/playback, and **CAT Control** (Kenwood TS-2000 & Hamlib `rigctld`).

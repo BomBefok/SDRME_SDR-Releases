@@ -18,6 +18,7 @@ Changelog (UTC):
 - 2026-12-16T21:45:00Z: v0.2.83-alpha: Linux desktop build support with SDRME_REQUIRE_NATIVE_LIBS=1.
 - 2026-12-22T03:00:00Z: SoapyRemote client library (libsoapyremote).
 - 2026-12-22T21:30:00Z: Airspy HF+ and R2 / Mini libraries.
+- 2026-12-28T19:19:00Z: KiwiSDR client (kiwi_sdr).
 - 2026-12-27: HD Radio (nrsc5) moved to external user-supplied model (not bundled).
 - 2026-12-27: v0.2.104-alpha: Windows uses official PSF-signed Python 3.12 Embeddable runtime instead
   of PyInstaller to eliminate antivirus false positives.
@@ -127,6 +128,7 @@ def build_windows_embeddable():
         "--platform", "win_amd64",
         "--target", site_packages,
         "-r", req_file,
+        "-c", os.path.join(BRIDGE, "constraints-app.txt"),
     ]
     print("[build_bridge] " + " ".join(pip_cmd), flush=True)
     subprocess.run(pip_cmd, check=True, cwd=ROOT)
@@ -249,6 +251,7 @@ def build_pyinstaller():
         "--hidden-import", "wsjtx_udp",
         "--hidden-import", "spot_reporters",
         "--hidden-import", "network_sdr",
+        "--hidden-import", "kiwi_sdr",
         "--hidden-import", "soapy_lib",
         "--collect-submodules", "websockets",
         "--collect-submodules", "serial",

@@ -8,7 +8,8 @@
 #     --native  build libnrsc5.so for this Linux PC -> bridge/nrsc5/linux64/ (not committed)
 #   Runs on Ubuntu / Debian / WSL.
 #   Needs: sudo apt install git cmake autoconf automake libtool pkgconf texinfo mingw-w64
-#          (--native also: libfftw3-dev librtlsdr-dev libao-dev libusb-1.0-0-dev)
+#          (--native also: patch libfftw3-dev librtlsdr-dev libusb-1.0-0-dev; texinfo and mingw-w64 are for --win64)
+# - 2026-12-28: --native builds only the library (BUILD_CLI=OFF), so libao is not needed.
 #
 # Usage (repo root):  bash bridge/nrsc5/build_nrsc5.sh [--win64|--native]
 set -euo pipefail
@@ -35,7 +36,8 @@ case "$TARGET" in
     ;;
   --native)
     mkdir -p build-native && cd build-native
-    cmake -DUSE_SSE=ON .. && make -j"$(nproc)"
+    SSE=ON; grep -qw ssse3 /proc/cpuinfo 2>/dev/null || [ ! -r /proc/cpuinfo ] || SSE=OFF   # USE_SSE means SSSE3
+    cmake -DUSE_SSE=$SSE -DBUILD_CLI=OFF .. && make -j"$(nproc)"
     mkdir -p "$HERE/linux64"
     cp src/libnrsc5.so "$HERE/linux64/libnrsc5.so"
     OUT="$HERE/linux64/libnrsc5.so"

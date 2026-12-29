@@ -1,6 +1,11 @@
 #!/usr/bin/env python3
 """
 Changelog (UTC):
+- 2026-12-28T21:58:00Z: a crash or a hang in a radio library writes where it happened to the log (faulthandler).
+- 2026-12-28T21:20:00Z: --exit-with-parent (Linux / macOS): the bridge ends when the app that started it is gone, so it does not keep
+  the radio, the network server and port 8765. rtl_tcp: the greeting is read completely and checked.
+- 2026-12-28T19:19:00Z: KiwiSDR web receivers (--kiwi host:port, bridge/kiwi_sdr.py): one public Kiwi as the radio, within
+  the limits its owner set; the bridge ends when the Kiwi ends the reception or no app is connected.
 - 2026-12-22T03:00:00Z: SoapyRemote through the bundled library (bridge/soapysdr/), no SoapySDR install needed; a network
   server that cannot be reached ends with one NETWORK_SDR_UNREACHABLE line instead of a traceback; the DSP follows the
   rate a SpyServer / SoapyRemote radio really delivers.
@@ -136,8 +141,10 @@ import argparse
 import asyncio
 import base64
 import queue
+import signal
 import subprocess
 import ctypes
+import faulthandler
 import json
 import os
 import socket
@@ -183,6 +190,14 @@ except ImportError:
         HAS_NETWORK_SDR = False
 except ImportError:
     HAS_WEBSOCKETS = False
+
+# [2026-12-28T19:19:00Z] KiwiSDR web receivers (bridge/kiwi_sdr.py); None only without numpy, which run_server reports
+_kiwi = None
+if HAS_NUMPY:
+    try:
+        import kiwi_sdr as _kiwi
+    except ImportError:
+        from bridge import kiwi_sdr as _kiwi
 
 # [2026-12-10T05:30:00Z] CAT control (Kenwood TS-2000 on COM ports + rigctld TCP); stdlib + optional pyserial
 try:
@@ -3610,10 +3625,19 @@ class Rsp1aController:
         if self.use_rtl_tcp:
             host, port = parse_host_port(self.use_rtl_tcp, 1234) if parse_host_port else (self.use_rtl_tcp.split(":")[0], int(self.use_rtl_tcp.split(":")[1]))
             self.tcp_sock = socket.create_connection((host, int(port)), timeout=5)
-            header = self.tcp_sock.recv(12)
-            tuner_type = 0
-            if len(header) >= 12 and header[:4] == b"RTL0":
-                _, tuner_type, _ = struct.unpack(">4sII", header[:12])
+            # [2026-12-28T21:20:00Z] Original: one recv(12), and any other server or no greeting at all counted as connected
+            header = b""
+            try:
+                while len(header) < 12:
+                    part = self.tcp_sock.recv(12 - len(header))
+                    if not part:
+                        raise RuntimeError("the server closed the connection; another program may be using it")
+                    header += part
+            except socket.timeout:
+                raise RuntimeError("connected, but the server sent nothing; another program may be using it") from None
+            if header[:4] != b"RTL0":
+                raise RuntimeError("not an rtl_tcp server")
+            tuner_type = struct.unpack(">4sII", header)[1]
             self.hw_family = "rtlsdr"
             self.rtl_tuner_name = (
                 _rtlsdr.TUNER_NAMES.get(tuner_type, f"Tuner #{tuner_type}") if HAS_RTLSDR and _rtlsdr else f"Tuner #{tuner_type}"
@@ -4208,6 +4232,117 @@ class Rsp1aController:
 
 
 # =============================================================================
+# [2026-12-28T19:19:00Z] KiwiSDR web receiver
+# =============================================================================
+
+class KiwiController(Rsp1aController):
+    """
+    A KiwiSDR as the radio. The Kiwi makes the narrow I/Q and the waterfall itself, so there is no wideband DSP here: no
+    extra receivers, HD Radio, ADS-B, Wideband NB or gain settings.
+    """
+
+    # A public Kiwi has a few channels for everybody: without an app this long, the channel is given back
+    IDLE_S = 10.0
+    FIRST_CLIENT_S = 30.0
+
+    def __init__(self, address, user_name=""):
+        super().__init__()
+        self.hw_family = "kiwi"
+        self.address = address
+        self.user_name = user_name
+        self.kiwi = None
+        self.finished = None  # asyncio.Event of run_server
+        self._status_at = 0.0
+
+    def open_device(self):
+        host, port = parse_host_port(self.address, _kiwi.DEFAULT_PORT)
+        self.kiwi = _kiwi.KiwiReceiver(
+            host, port, self.user_name, on_iq=self._on_iq, on_spectrum=self._on_spectrum, on_end=self._on_end)
+        self.kiwi.start()
+        self.device_name = f"KiwiSDR {host}:{port}"
+        self._take_tuning()
+        print(f"[Kiwi Bridge] Receiving from {host}:{port}, I/Q {self.kiwi.audio_rate} Hz", flush=True)
+        return self.device_name
+
+    def _take_tuning(self):
+        k = self.kiwi
+        self.center_freq, self.vfo_freq, self.span_rate = int(k.center_hz), int(k.vfo_hz), int(k.span_hz)
+
+    def iq_rate(self) -> int:
+        return int(self.kiwi.iq_rate)
+
+    def get_hw_status_fields(self) -> dict:
+        k = self.kiwi
+        return {
+            "hw_family": "kiwi",
+            "freq_min_hz": k.freq_min,
+            "freq_max_hz": k.freq_max,
+            "span_options": k.span_options(),
+            "max_aux_vfos": 0,
+            "kiwi_iq_bandwidth_hz": int(k.audio_rate),
+            "kiwi_waterfall": bool(k.has_waterfall),
+        }
+
+    def _on_iq(self, center_hz, rate, samples):
+        self._broadcast_bytes(struct.pack("<4sdI", b"IQDC", float(center_hz), int(rate)) + samples.tobytes())
+        now = time.monotonic()
+        if now - self._status_at >= 0.75:
+            self._status_at = now
+            self._send_json({
+                "type": "status", "sample_rate": int(self.span_rate), "iq_rate": self.iq_rate(),
+                "freq": int(self.center_freq), "adc_overload": now - self.kiwi.adc_overload_at < 1.5,
+                "hw_overload": False, "frames_skipped": int(self.frames_skipped), **self.get_hw_status_fields(),
+            })
+
+    def _on_spectrum(self, center_hz, span_hz, start_norm, span_norm, db):
+        self._broadcast_bytes(
+            struct.pack("<4sddddI", b"SPC2", float(center_hz), float(span_hz), start_norm, span_norm, len(db))
+            + db.astype("<f4").tobytes())
+
+    def _on_end(self, end):
+        """The Kiwi ended the reception: tell the app why, then end this process."""
+        print(f"KIWI_ENDED: {self.address}: {end}", file=sys.stderr, flush=True)
+        self._send_json({"type": "kiwi_end", "address": self.address, "reason": end.reason, "value": end.value})
+        self._finish_soon(1.0)
+
+    def _finish_soon(self, delay_s=0.0):
+        if self.loop and self.finished:
+            self.loop.call_soon_threadsafe(self.loop.call_later, delay_s, self.finished.set)
+
+    def stream_worker(self):
+        """The Kiwi pushes its data itself; this thread only watches for an app that is gone."""
+        last_client = time.monotonic() + self.FIRST_CLIENT_S - self.IDLE_S
+        while self.running:
+            now = time.monotonic()
+            if self.clients:
+                last_client = now
+            elif now - last_client > self.IDLE_S:
+                print("[Kiwi Bridge] No app connected: the receiver channel is given back", flush=True)
+                self._finish_soon()
+                return
+            time.sleep(0.25)
+
+    def set_aux_vfos(self, vfos):
+        pass
+
+    def handle_command(self, data):
+        def number(key):
+            v = data.get(key)
+            return float(v) if isinstance(v, (int, float)) and np.isfinite(v) else None
+
+        start, span = number("start_norm"), number("span_norm")
+        self.kiwi.update(
+            center_hz=number("freq"), vfo_hz=number("vfo_freq"), span_hz=number("sample_rate"),
+            view=(start, span) if start is not None and span is not None else None)
+        self._take_tuning()
+
+    def close(self):
+        if self.kiwi:
+            self.kiwi.close()
+        super().close()
+
+
+# =============================================================================
 # Optional ETSI TETRA speech codec (EN 300 395-2) pipeline
 # [2026-12-09T03:20:00Z] cdecoder (channel decoding) -> sdecoder (ACELP synthesis) over pipes
 # =============================================================================
@@ -4453,7 +4588,7 @@ async def run_server(args):
         sys.exit(2)
 
     # [2026-12-14T21:15:00Z] Original: ctrl = Rsp1aController(use_rsp_tcp=args.rsp_tcp, decimate_to=args.ws_rate)
-    ctrl = Rsp1aController(
+    ctrl = KiwiController(args.kiwi, args.kiwi_user) if args.kiwi else Rsp1aController(
         use_rsp_tcp=args.rsp_tcp,
         use_rtl_tcp=args.rtl_tcp,
         use_spyserver=args.spyserver,
@@ -4470,6 +4605,9 @@ async def run_server(args):
             ("SoapyRemote", args.soapy_remote)) if addr), None)
     try:
         device_name = ctrl.open_device()
+    except _kiwi.KiwiEnded as exc:
+        print(f"KIWI_ENDED: {args.kiwi}: {exc}", file=sys.stderr, flush=True)
+        sys.exit(3)
     except Exception as exc:
         if network is None or "SOAPY_LIBRARY_MISSING" in str(exc):
             raise
@@ -4478,6 +4616,8 @@ async def run_server(args):
         sys.exit(3)
     ctrl.loop = asyncio.get_running_loop()
     ctrl.running = True
+    finished = asyncio.Event()  # set only by a KiwiSDR; every other radio runs until the process is stopped
+    ctrl.finished = finished
 
     if not ctrl.native_driver:
         worker = threading.Thread(target=ctrl.stream_worker, daemon=True)
@@ -4711,7 +4851,7 @@ async def run_server(args):
     codec_task = asyncio.create_task(_codec_watch_loop())
     try:
         async with websockets.serve(handler, args.host, args.port, max_size=None):
-            await asyncio.Future()
+            await finished.wait()
     finally:
         status_task.cancel()
         codec_task.cancel()
@@ -4723,7 +4863,23 @@ async def run_server(args):
         ctrl.close()
 
 
+def exit_with_parent(poll_s=1.0):
+    """Linux / macOS: a crashed app cannot stop its bridge. The parent process number changes when the parent ends."""
+    parent = os.getppid()
+
+    def watch():
+        while os.getppid() == parent:
+            time.sleep(poll_s)
+        os.kill(os.getpid(), signal.SIGTERM)
+
+    threading.Thread(target=watch, daemon=True).start()
+
+
 def main():
+    try:
+        faulthandler.enable()  # a crash or a hang (SIGABRT from server.ts) in a radio library leaves its place in the log
+    except (AttributeError, OSError, RuntimeError, ValueError):
+        pass  # no usable stderr
     parser = argparse.ArgumentParser(description="SDRplay RSP1A & RTL-SDR V3/V4 Native WebSocket I/Q Bridge")
     parser.add_argument("--probe", action="store_true", help="Probe SDRplay API & RTL-SDR devices and output JSON")
     parser.add_argument("--host", default="127.0.0.1")
@@ -4740,6 +4896,10 @@ def main():
     parser.add_argument("--rtl-tcp", default=None, help="Optional rtl_tcp host:port relay mode")
     parser.add_argument("--spyserver", default=None, help="Optional Airspy SpyServer host:port client mode")
     parser.add_argument("--soapy-remote", default=None, help="Optional SoapyRemote host:port client mode")
+    parser.add_argument("--kiwi", default=None, help="Optional KiwiSDR web receiver host:port client mode")
+    parser.add_argument("--kiwi-user", default="", help="Name the owner of the KiwiSDR sees (optional)")
+    parser.add_argument("--exit-with-parent", action="store_true",
+                        help="End when the program that started the bridge is gone (Linux / macOS)")
     parser.add_argument("--ws-rate", type=int, default=250000, help="Decimated WebSocket IQ rate (Hz)")
     parser.add_argument(
         "--tetra-codec-dir",
@@ -4767,6 +4927,9 @@ def main():
         # [2026-12-14T21:15:00Z] Original: print(json.dumps(probe_native_sdrplay()))
         print(json.dumps(probe_all_devices()))
         return
+
+    if args.exit_with_parent and os.name != "nt":
+        exit_with_parent()
 
     # [2026-12-11T05:30:00Z] Hand the GIL over every 1 ms instead of 5 ms, so the SDRplay stream callback (up to ~10,000
     # a second at 10 MSPS) and the WebSocket loop never wait long behind the DSP thread (issue #11)

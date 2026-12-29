@@ -1,0 +1,4 @@
+# Package versions inside the installed app (Windows installer, Linux .deb and AppImage), used by desktop/build_bridge.py.
+# numpy 2.4 and newer stop with "Illegal instruction" on processors without SSE4.2 and POPCNT (x86-64-v2), before the
+# bridge can say anything. 2.3.5 is the last version that needs only SSE3. Running from source is not limited by this file.
+numpy==2.3.5

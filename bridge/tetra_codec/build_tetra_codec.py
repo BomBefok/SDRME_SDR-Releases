@@ -12,6 +12,8 @@ Changelog (UTC):
   bin/) and --work (download + build folder) so the installed app can build into a user-writable folder
   (%LOCALAPPDATA%\SDRME_SDR\tetra_codec) instead of Program Files. Waits for Enter before closing when it was
   started from the desktop app's Help menu (--pause), so the user can read the result.
+- 2026-12-28: Linux: the compiler no longer gets the desktop app's bundled libraries, the zip is also found in a
+  Downloads folder with a translated name, and the "no compiler" text names the Linux / macOS command.
 
 The ETSI source code is NOT part of this repository and is never committed: each user
 downloads it from ETSI and builds it locally. The ETSI licence terms apply to the result.
@@ -86,14 +88,42 @@ def fail(msg):
     sys.exit(1)
 
 
+def _tool_env(cc):
+    """Environment for the compiler: its own folder first, and without the app's bundled libraries (Linux)."""
+    env = os.environ.copy()
+    if getattr(sys, "frozen", False) and sys.platform != "win32":
+        # PyInstaller points LD_LIBRARY_PATH at its own libraries, which can be older than the ones gcc needs
+        original = env.pop("LD_LIBRARY_PATH_ORIG", None)
+        if original:
+            env["LD_LIBRARY_PATH"] = original
+        else:
+            env.pop("LD_LIBRARY_PATH", None)
+    if os.path.isabs(cc[0]):
+        env["PATH"] = os.path.dirname(cc[0]) + os.pathsep + env.get("PATH", "")
+    return env
+
+
+def _downloads_dirs():
+    """The user's Downloads folder, also when Linux names it in another language."""
+    dirs = [os.path.join(os.path.expanduser("~"), "Downloads")]
+    if sys.platform.startswith("linux") and shutil.which("xdg-user-dir"):
+        try:
+            found = subprocess.run(["xdg-user-dir", "DOWNLOAD"], capture_output=True, text=True, timeout=5).stdout.strip()
+        except (OSError, subprocess.SubprocessError):
+            found = ""
+        # xdg-user-dir answers with the home folder itself when no Downloads folder is set
+        if found and os.path.realpath(found) != os.path.realpath(os.path.expanduser("~")) and found not in dirs:
+            dirs.append(found)
+    return dirs
+
+
 def find_zip(explicit):
     if explicit:
         if not os.path.isfile(explicit):
             fail(f"Zip not found: {explicit}")
         return explicit
     candidates = [os.path.join(WORK_DIR, ZIP_NAME), os.path.join(HERE, ZIP_NAME)]
-    downloads = os.path.join(os.path.expanduser("~"), "Downloads", ZIP_NAME)
-    candidates.append(downloads)
+    candidates += [os.path.join(d, ZIP_NAME) for d in _downloads_dirs()]
     for c in candidates:
         if os.path.isfile(c):
             return c
@@ -233,10 +263,7 @@ def compile_prog(cc, src, files, prog):
     cmd += [os.path.join(src, f) for f in files] + ["-o", out]
     if os.name != "nt":
         cmd.append("-lm")
-    env = os.environ.copy()
-    if os.path.isabs(cc[0]):
-        cc_dir = os.path.dirname(cc[0])
-        env["PATH"] = cc_dir + os.pathsep + env.get("PATH", "")
+    env = _tool_env(cc)
     log(f"Compiling {prog}{EXE} ...")
     res = subprocess.run(cmd, capture_output=True, text=True, env=env)
     if res.returncode != 0:
@@ -310,11 +337,12 @@ def main(argv=None):
 
     cc = find_compiler(args.cc)
     if not cc:
-        fail(
-            "No C compiler found. On Windows 11 run:\n"
-            "  winget install BrechtSanders.WinLibs.POSIX.UCRT\n"
-            "then close and reopen PowerShell (or restart SDRME_SDR) and run the TETRA codec setup again."
-        )
+        fail("No C compiler found. " + {
+            "win32": "On Windows 11 run:\n  winget install BrechtSanders.WinLibs.POSIX.UCRT\n"
+                     "then close and reopen PowerShell (or restart SDRME_SDR) and run the TETRA codec setup again.",
+            "darwin": "Run this in a terminal, then try again:\n  xcode-select --install",
+        }.get(sys.platform, "Use Step 1 in External Codecs Setup, or run this in a terminal, then try again:\n"
+                            "  sudo apt install build-essential      (Fedora: sudo dnf install gcc make)"))
     log(f"Compiler: {' '.join(cc)}")
 
     if os.path.isdir(BUILD_DIR):

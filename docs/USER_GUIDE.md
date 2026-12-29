@@ -1,6 +1,6 @@
 # SDRMe Spectrum — Beginner's User Manual
 
-Welcome to **SDRMe Spectrum** (`SDRME_SDR`, version **0.2.107-alpha**)!
+Welcome to **SDRMe Spectrum** (`SDRME_SDR`, version **0.2.108-alpha**)!
 
 Whether this is your very first Software Defined Radio (SDR) or you have been listening to the airwaves for years, this manual walks you through everything in plain, everyday language. You can read it right inside the app (**Settings > Help** or press **F1**), view it on GitHub, or click **Print / Save PDF** at the top of the Help screen to keep a printable copy by your desk.
 
@@ -18,7 +18,7 @@ To listen to live radio signals, you need three simple things:
    - **Airspy HF+, HF+ Discovery, R2, or Mini** — connected directly by USB (libraries included; see *Using an Airspy* below).
    - **Network SDR** — connect over your home network to `rtl_tcp`, `rsp_tcp`, **SpyServer**, or **SoapyRemote** (see *Using a Radio on Another Device* below).
    - **Not supported natively yet (researched / planned):** **Icom IC-R8600**, **RX888 MkII**, and **Microtelecom Perseus SDR** (Perseus works today via `SoapySDRServer` + `SoapyPerseus`; see **Settings > Roadmap**).
-   - **Coming later — KiwiSDR web receivers:** listening through public KiwiSDR radios on the internet is planned but not built yet (see **Settings > Roadmap**).
+   - **No radio? KiwiSDR web receivers** — listen to shortwave over the internet through receivers that other people share (see *Listening Through a KiwiSDR* below).
    - *(No radio plugged in yet? You can still explore the whole app right now using the built-in **RF Simulator** under **Settings > RF Simulator**, or by playing back an **I/Q WAV** recording.)*
 2. **One-time driver setup** (Windows):
    - **SDRplay radios**: install the free [SDRplay API](https://www.sdrplay.com/api/) (v3.07 or newer). If you already use SDRuno or SDRconnect, you already have it.
@@ -27,19 +27,34 @@ To listen to live radio signals, you need three simple things:
 
 > **Tip:** Always attach your antenna to the radio *before* plugging the radio into USB, and plug directly into a USB port on your PC rather than an unpowered USB hub.
 
+### Which computers are supported
+
+| Your computer | Works? |
+|---|---|
+| **Windows 10 or 11, 64-bit** (Intel or AMD) | Yes |
+| **Linux, 64-bit** (Intel or AMD): Ubuntu 22.04, Debian 12, Linux Mint 21 or newer, and other distributions with glibc 2.35 or newer | Yes |
+| **Windows 7, 8 or 8.1** | No. The app does not start there |
+| **32-bit Windows or Linux** | No |
+| **Raspberry Pi and other ARM computers with Linux** | No. A Raspberry Pi can still send the signal of a radio to the app on your PC (**Network SDR**) |
+| **Windows on ARM** (for example Snapdragon laptops) | Not tested |
+| **macOS** | No installer yet |
+
+**Processor:** any 64-bit Intel or AMD processor with SSE3 is enough, which is nearly every PC since about 2006. New processors lose nothing: the app uses their faster instructions (AVX2, AVX-512) by itself. A PC from before about 2010 may only manage a small **Bandwidth**, and the AI noise filters may not run on it. v0.2.107-alpha and older need a processor with SSE4.2 (about 2009 or newer).
+
 ### Minimum & Recommended PC Requirements
 
 | Component | Minimum | Recommended |
 |---|---|---|
-| **Operating System** | Windows 10 or Windows 11 (64-bit / x64) | Windows 10 / 11 (64-bit) |
-| **Processor (CPU)** | Dual-core 64-bit (Intel Core i3 / AMD Ryzen 3 or equivalent) — smooth for 250 kHz–2 MHz spans & single-receiver decoding | Quad-core 64-bit (Intel Core i5 / AMD Ryzen 5 or newer) — for 4–10 MHz spans, multiple receivers, **DeepFilter 3**, or offline **Whisper** transcription |
+| **Operating System** | Windows 10 (64-bit), or 64-bit Linux from the table above | Windows 11, or a current Linux (64-bit) |
+| **Processor (CPU)** | Dual-core 64-bit with SSE3. An Intel Core i3 / AMD Ryzen 3 or equivalent is smooth for 250 kHz–2 MHz spans & single-receiver decoding | Quad-core 64-bit (Intel Core i5 / AMD Ryzen 5 or newer) — for 4–10 MHz spans, multiple receivers, **DeepFilter 3**, or offline **Whisper** transcription |
 | **Memory (RAM)** | 4 GB RAM | 8 GB RAM or more (recommended for Whisper transcription & 128k FFT) |
 | **Graphics (GPU)** | Any GPU / integrated graphics supporting **WebGL2** | Hardware-accelerated WebGL2 GPU (Intel UHD, AMD Radeon, NVIDIA GeForce) for 60 FPS waterfall & 3D spectrum |
 | **Storage** | ~600 MB free disk space | 1 GB+ free space (extra room for optional neural/Whisper models and MP3 / I/Q WAV / video recordings) |
 | **USB & Audio** | 1 available USB 2.0/3.0 port + speakers or headphones | Direct motherboard USB port (avoid unpowered hubs) |
 
 ### Using Linux (64-bit PC AppImage & `.deb`)
-SDRMe Spectrum is also available for 64-bit Linux PCs (`amd64` / `x86_64`) on the GitHub Releases page:
+SDRMe Spectrum is also available for 64-bit Linux PCs (`amd64` / `x86_64`) on the GitHub Releases page. See *Which computers are supported* above. On an old PC, choose a small **Bandwidth** if the sound stutters.
+
 - **Ubuntu, Debian & Mint**: install with `sudo apt install ./SDRME_SDR-<version>-linux-amd64.deb` (adds a desktop menu entry).
 - **Other distributions**: download `SDRME_SDR-<version>-linux-x86_64.AppImage`, make it executable (`chmod +x`), and launch it *(on Ubuntu 24.04 it may need `libfuse2t64`; if it closes immediately, start with `--no-sandbox`)*.
 - **Drivers**: install the **SDRplay API for Linux** from [sdrplay.com/api](https://www.sdrplay.com/api/) for RSP1A/RSPdx, or add the one-time USB rule for an RTL-SDR or an Airspy (no Zadig needed on Linux; for an Airspy see *Using an Airspy* below). Settings and logs live in `~/.config/SDRME_SDR`.
@@ -73,7 +88,7 @@ Here is how the live screen looks in action:
 
 ![SDRMe Spectrum main screen showing the left control rack, radio faceplate, live spectrum, waterfall, and audio scopes](guide/snap-main-overview.png)
 
-1. **Top Bar** — Hides or shows the left panel (**Ctrl+B**), opens your **Frequency Manager** (saved stations) and **SW Schedule** (shortwave broadcast directory), opens the **Recording ▾** menu (MP3 / Baseband WAV / Screen MP4), **Donate**, and **Settings**. Sound starts and stops automatically with your radio connection.
+1. **Top Bar** — Always shows the **signal source** in use and its state (green: live, amber: connecting, red: failed, grey: off; point at it for the full name), hides or shows the left panel (**Ctrl+B**), opens your **Frequency Manager** (saved stations) and **SW Schedule** (shortwave broadcast directory), opens the **Recording ▾** menu (MP3 / Baseband WAV / Screen MP4), **Donate**, and **Settings**. Sound starts and stops automatically with your radio connection.
 2. **Left Control Rack** — Collapsible drawers for connecting your radio (**Signal Source**), picking modes and filters (**Demodulator**), cleaning up static (**Noise Filter**), selecting speakers (**Audio Output**), recording (**Audio / Baseband Recorder**), and connecting external ham apps (**CAT Control**). **Expand All / Collapse All** stays pinned at the top of the left panel as you scroll so you can tidy up in one click anytime.
 3. **Radio Faceplate** — The heart of everyday listening: giant frequency digits, Back/History/Forward (`Ctrl+Z`), **Direct** frequency entry, **Bookmark**, **Mode pills** (click **Digital** to reveal **FT8/FT4**, **ADS-B**, **HFDL**, **ALE**, and all other digital decoders), rotary **Tune** and **AF** volume knobs (**EQ** below Mute), live **S-Meter**, **Step** size bar, and 20 editable **Band** preset buttons.
 4. **Live Spectrum & Waterfall** — The live view of the airwaves, with **Zoom**, **Floor**, **Range**, and **Auto** sliders neatly tucked along the right edge.
@@ -214,7 +229,7 @@ When connected to a real radio under **Signal Source > SDR Live**, you will see 
 - **Starting out (recommended):** Leave **IF AGC** and **LNA Auto** turned **On** (for SDRplay), or **Tuner AGC** **On** (for RTL-SDR). The app manages signal levels for you automatically.
 - **One-click Optimize:** Click **Optimize** in **RF Front-End Tools** and the app automatically measures your band and picks the cleanest gain setting with the best signal-to-noise ratio.
 - **Seeing an `OVERLOAD` warning?** That just means a very strong nearby transmitter (like a local FM tower) is pushing too much signal into the radio. Turn **LNA State** up a notch (more attenuation) on SDRplay, or lower **Tuner RF Gain** on RTL-SDR, and try turning on the **MW / FM** or **DAB Notch** filters.
-- **Bandwidth (`BW`)** — Controls how wide a slice of radio spectrum you see on screen at once (from `250 kHz` up to `10 MHz` on SDRplay, or up to `3 MHz` on RTL-SDR; an Airspy or SpyServer shows its own list). Start at **`2 MHz`** — it gives a wide view while keeping CPU usage super low.
+- **Bandwidth (`BW`)** — Controls how wide a slice of radio spectrum you see on screen at once (from `250 kHz` up to `10 MHz` on SDRplay, or up to `3 MHz` on RTL-SDR; an Airspy, SpyServer or KiwiSDR shows its own list). Start at **`2 MHz`** — it gives a wide view while keeping CPU usage super low.
 - **Bias-T** — Sends DC power up the coax cable for an external active amplifier/LNA. Leave **Off** unless you specifically own a Bias-T powered amplifier (it always resets safely to Off when disconnecting or restarting).
 
 ### Using a Radio on Another Device (Network SDR)
@@ -224,7 +239,9 @@ Your radio does not have to be plugged into this PC. It can sit next to the ante
 1. On the other device, start the server program for your radio (see the table). Note that device's IP address or name.
 2. In the app, open **Signal Source > SDR Live**. If a radio is connected, click **Disconnect** first.
 3. Set **Hardware** to **Network SDR** and click the button for your server type.
-4. Type the address (for example `192.168.1.50` or `raspberrypi.local`), check the port, and click **Connect**.
+4. Type the address (for example `192.168.1.50` or `raspberrypi.local`), check the port, and click **Connect**. An address with the port in it, such as `192.168.1.50:1234`, works too.
+
+Leave **Advanced: bridge address** below **Connect** as it is. It is not for the address of your server.
 
 | Button | Use it for | Start this on the other device | Usual port |
 |---|---|---|---|
@@ -239,6 +256,28 @@ Your radio does not have to be plugged into this PC. It can sit next to the ante
 - **Choppy sound?** Use a network cable instead of Wi-Fi, or pick a smaller **Bandwidth**.
 - **Soapy works without installing anything else on this PC.** If the server has several radios, the app uses the first one. A few radios, such as the RX888, send a sample format the app cannot read yet.
 - **Stay safe:** the app connects to these servers without a password. Keep them on your home network and do not open their ports to the internet.
+
+### Listening Through a KiwiSDR (No Radio Needed)
+
+A KiwiSDR is a shortwave receiver that its owner shares on the internet. Most of them cover `0` to `30 MHz`, and you will find them in many countries.
+
+1. Open **Signal Source > SDR Live** and set **Hardware** to **KiwiSDR (public web receivers)**.
+2. Click **Choose a KiwiSDR...**. The list of public receivers loads by itself.
+3. Pick a receiver. The search box finds names, places and antennas. The star keeps a receiver at the top of the list. Or click **MAP** and connect from a world map.
+4. The app asks that receiver how many channels are free. Click **Connect**.
+5. Click **Disconnect** when you are done, so that somebody else can use the channel.
+
+- **On the map:** green dots have free channels, amber ones are full, grey ones cannot be used. Scroll to zoom, drag to move, click a dot, then **Connect**. The window closes when the receiver is connected. If it cannot connect, a message says why; close it and choose another dot. Dots that are close together are listed at the right. Each dot is where its owner says the receiver is; a receiver without a position is only in the list.
+- **Know an address already?** Type it, for example `kiwi.example.com:8073`. You do not need the list for that.
+- **Start frequency:** if you were on a frequency that the KiwiSDR cannot receive, the app starts on `10 MHz` in AM, where time signal stations send. Tune from there or click a band.
+- **Grey band buttons** are bands that this KiwiSDR does not cover.
+- **Greyed out in the list** means offline, password needed, or **browsers only**: the owner does not allow programs such as this one.
+- **What you can hear:** AM, SSB, CW and narrow data modes such as NAVTEX, RTTY, FT8 and WEFAX. WFM, HD Radio and extra receivers do not work, because a KiwiSDR sends only about 12 kHz at a time.
+- **The waterfall is slower and coarser** than with your own radio. It comes from the KiwiSDR.
+- **Privacy:** the owner sees your internet (IP) address and the frequency you listen to. Your name or callsign is sent only if you type it.
+- **Connection ended?** Owners may limit the time or the number of listeners. A message says why. The app does not connect again by itself: choose another KiwiSDR or try again later.
+- **FT8 / WSPR spot reports pause** with a KiwiSDR, because the signal was not heard at your station.
+- **Whose receivers are these?** Each one belongs to its owner. SDRME_SDR is not affiliated with KiwiSDR. The list comes from the map of public KiwiSDRs (`rx.linkfanel.net`). Credits: **Settings > Licences**.
 
 ### Using an Airspy (HF+, HF+ Discovery, R2, Mini)
 
@@ -419,6 +458,20 @@ Want live closed-captions for voice channels (or offline translation from Englis
 2. Runs **100 % offline** on your own PC using Whisper (requires one-time setup: `pip install faster-whisper` from source, or **Help > Install Voice Transcription...** in the desktop app).
 3. Highlights spoken amateur callsigns (like *"Kilo Delta Two Foxtrot Alpha Bravo"* → **`KD2FAB`**), splits long pauses into neat paragraphs, and saves transcripts as `.txt` or `.csv`.
 
+### Reading DSC Calls
+1. Click **Digital**, then **DSC**, and pick a frequency in the **Tune** box next to the log's title. 8414.5 kHz is often busy. Leave the polarity on **AUTO**.
+2. Each call gets one entry. **FROM** is the station that calls and **TO** the one it calls. **SHIP** and **COAST** come from the number (MMSI) itself, as does the country.
+3. **ECC OK** means the call passed its check. With **ECC ERR**, some numbers can be wrong. `~~` marks digits that were lost.
+4. Click a ship number to see its details and a photo. They come from Wikidata and Wikimedia Commons, which do not have every ship. **VesselFinder** opens the ship's page in your browser. **MarineTraffic** does too when the ship's IMO number is known; otherwise the button copies the ship number and opens the map, and you paste it in the search box there. This needs internet.
+
+| Shown | Meaning |
+|---|---|
+| **FMT** | Kind of call: `SEL` one station, `GROUP`, `ALL SHIPS`, `AREA`, `DISTRESS`, `AUTO` phone call |
+| **CAT** | Priority: `RTN` routine, `SAF` safety, `URG` urgency, `DISTRESS` |
+| **TC1 / TC2** | What the call is for. `TEST` is a routine equipment test; `NOINF` means no information |
+| **EOS** | `REQ` asks for an answer, `ACK` is the answer, `EOS` needs none |
+| **SYMB** | The received symbols, as sent |
+
 ### Reading NAVTEX Bulletins
 1. Click **Digital**, then **NAVTEX**, and pick a frequency in the **Tune** box next to the log's title. Leave the polarity on **AUTO**.
 2. Wait for **NAVTEX SYNC**. Text appears while a station sends a message. Stations send at fixed times, so an empty log often means that nobody is sending now.
@@ -536,7 +589,7 @@ Click **Settings** in the top bar (gear icon) to customize how SDRMe Spectrum lo
   1. Unplug the radio, wait 3 seconds, and plug it directly into a PC USB port.
   2. Make sure no other SDR app (SDRuno, SDR#, WSJT-X direct) is currently using the radio.
   3. On Windows, check that the **SDRplay API** (for any SDRplay RSP) or **Zadig WinUSB** driver (for RTL-SDR) is installed. An Airspy needs neither.
-  4. Check **Settings > Technical Log** (desktop app: **Help > Technical Log...**) for plain-language details you can copy if you ask for help.
+  4. Check **Settings > Technical Log** (desktop app: **Help > Technical Log...**) for plain-language details you can copy if you ask for help. The file is `%LOCALAPPDATA%\SDRME_SDR\logs\sdrme_technical.log` on Windows and `~/.config/SDRME_SDR/logs/sdrme_technical.log` on Linux.
 - **Hardware says "Select a signal source..." and Connect is grey**
   - The app could not reach your last radio when it opened, so it stopped trying. Plug the radio in or switch the server on, click the refresh arrow next to **SDRplay API**, pick your radio under **Hardware**, and click **Connect**.
 - **Every station is at the wrong frequency, or HF is empty**
@@ -545,9 +598,23 @@ Click **Settings** in the top bar (gear icon) to customize how SDRMe Spectrum lo
   1. Check that the server program is running on the other device and that both devices are on the same network.
   2. Check the address, the port and the server type.
   3. Make sure a firewall on the other device is not blocking that port, and that no other program is using the server.
+  4. "Connection refused" with **rtl_tcp**: start it with `-a 0.0.0.0`. Without that it accepts only programs on its own device.
+  5. A name such as `raspberrypi.local` is not found: type the IP address instead.
+  6. "Port 8765 on this PC is in use": close every other copy of SDRME_SDR, or restart this PC.
+- **"No SDRME_SDR bridge at the address under Advanced"**
+  - Open **Advanced: bridge address** below **Connect** and click **Use the normal address again**. Then set **Hardware** to **Network SDR** and type your server's address there.
+- **A KiwiSDR does not connect or stops**
+  - Read the message: it says if the receiver is full, limits the time, or does not allow programs. Then choose another one from the list. The app cannot change what an owner allows.
+- **The KiwiSDR list could not be loaded**
+  - Check your internet connection and click **Try again**. The list comes from the website of the KiwiSDR map, which may be offline for a while. You can still type a receiver's address.
+- **"Behind the kiwisdr.com proxy, which does not accept apps"**
+  - Addresses that end in `proxy.kiwisdr.com` work in a web browser only. Choose another receiver.
 - **Voices sound muffled, robotic, or garbled**
   - Double-check you picked the right mode (**LSB** vs **USB** vs **AM** vs **NFM**).
   - On SSB voice, nudge the frequency by `100 Hz` steps until the voice sounds natural.
+- **P25 Phase 2, DMR, YSF or NXDN voices are too quiet**
+  - Versions `0.2.103` to `0.2.107` played these voices too softly. Update the app; you do not need to build the AMBE+2 codec again.
+  - If only one talker is quiet, turn **AF** up. Some radios send weak audio.
 - **SSTV or WEFAX window stays empty**
   1. Make sure the radio is connected and the frequency comes from the **Tune** list. WEFAX must be tuned **1.9 kHz below** the published frequency; the list does this for you.
   2. Many stations send only at set times. SSTV is busiest on `14.230 MHz` in the daytime.
@@ -565,6 +632,8 @@ For licensing and patent reasons, SDRMe Spectrum does **not** bundle **AMBE+2**,
 
 When a build finishes, the codec turns on by itself in a few seconds. You do not need to disconnect your radio, and you can close **External Codecs Setup** while it builds. Only the terminal window must stay open.
 
+**Linux:** if the app says that no terminal window could be opened, open a terminal yourself and run the command it shows. The build is the same.
+
 ### AMBE+2 Vocoder (DMR, YSF, NXDN, P25 Phase 2)
 
 Due to DVSI's US patent **US 8,359,197 B2** (listed as active in the US until **20 May 2028**), **SDRMe Spectrum does not ship an AMBE+2 voice decoder**.
@@ -572,11 +641,11 @@ Due to DVSI's US patent **US 8,359,197 B2** (listed as active in the US until **
 - **What always works built-in:** RF demodulation, sync, Color Code, Timeslot, Talkgroup, Source ID, Callsign, RAN, P25 Phase 2 trunk following, **P25 Phase 1 (IMBE)** voice, **D-Star (original AMBE 3600x2400)** voice, **YSF Voice FR (VW)** voice, **M17 (Codec 2)** voice, and **FreeDV (Codec 2 / RADE)** voice.
 - **Option 1 — Guided 1-click build (Windows / Linux / macOS, if permitted in your jurisdiction):**
   1. Click **Setup / Install…** in the `DMR` / `YSF` / `NXDN` / `P25` banner → **AMBE+2** tab. (Desktop app shortcut: **Help > External AMBE+2 Vocoder...**.)
-  2. If Step 1 (**Free C Compiler**) is not ready yet, click **Install Free C Compiler** on Windows (installs **WinLibs GCC** automatically in ~1–2 min with no reboot), or copy the one-line command shown for Linux/macOS. *(If WinGet is unavailable on Windows, use the **Download WinLibs…** link shown in Step 1, extract it, and click **Check again** — or click **Browse…** to point directly at `gcc.exe` inside its `bin` folder.)*
+  2. If Step 1 (**Free C Compiler**) is not ready yet, click **Install Free C Compiler** on Windows (installs **WinLibs GCC** automatically in ~1–2 min with no reboot), or on Linux (a terminal window opens; type your Linux password there). On macOS, copy the one-line command shown. *(If WinGet is unavailable on Windows, use the **Download WinLibs…** link shown in Step 1, extract it, and click **Check again** — or click **Browse…** to point directly at `gcc.exe` inside its `bin` folder.)*
   3. Click **Build AMBE+2** — it compiles `libmbe` locally (~1–2 min) and reloads automatically in the bridge when finished.
   - *(Manual option: expand **Advanced / Manual commands** in the dialog if you prefer `winget install BrechtSanders.WinLibs.POSIX.UCRT`.)*
 - **Option 2 — Use an existing compiled library:**
-  - Obtain or compile [`mbelib`](https://github.com/szechyjs/mbelib) (or `mbelib-neo`) yourself into a **64-bit** `libmbe.dll` / `libmbe.so`, then click **Select DLL…** in **External Codecs Setup** (or click **Open folder** / **Copy path** to drop it into `%LOCALAPPDATA%\SDRME_SDR\ambe2_codec\bin` on Windows).
+  - Obtain or compile [`mbelib`](https://github.com/szechyjs/mbelib) (or `mbelib-neo`) yourself into a **64-bit** `libmbe.dll` / `libmbe.so`, then click **Select DLL…** (Linux / macOS: **Select library…**) in **External Codecs Setup** (or click **Open folder** / **Copy path** to drop it into `%LOCALAPPDATA%\SDRME_SDR\ambe2_codec\bin` on Windows, `~/.config/SDRME_SDR/ambe2_codec/bin` on Linux).
   - Or switch **Digital Audio** to **Raw** to route discriminator audio to external software.
 
 ### HD Radio (FM & AM/MW — `libnrsc5`)
@@ -585,8 +654,9 @@ Due to DVSI's US patent **US 8,359,197 B2** (listed as active in the US until **
 
 1. Switch on **HD ON** in `WFM` or `AM` and click **Setup / Install…** in the rose banner → **HD Radio (`libnrsc5`)** tab.
 2. *(Windows, one time)* If **Windows Build Tools (MSYS2)** is not detected yet, click **Install Build Tools (MSYS2)** — installs like a normal Windows program (**no reboot, no BIOS virtualization, no Linux password**).
-3. Click **Build HD Radio** — it builds a standalone `libnrsc5.dll` (or native `.so` on Linux, opening a visible terminal with clear prerequisite checks). **First-time build takes about 3–6 minutes on Windows (MSYS2)** using prebuilt FFTW (5–15 min via WSL fallback or native Linux). Please be patient and **do not close the window** until it says `Done!` — it reloads automatically when finished, and you only ever need to do this once.
-   - *(Already have a compiled `libnrsc5.dll` / `libnrsc5.so`? Click **Select DLL…** instead.)*
+   *(Linux, one time)* If **Free Build Tools** is not ready yet, click **Install Build Tools**. A terminal window opens; type your Linux password there.
+3. Click **Build HD Radio** — it builds `libnrsc5.dll` (`libnrsc5.so` on Linux) in a window that shows the progress. **The first build takes about 3–6 minutes on Windows (MSYS2)**, 5–15 minutes with the WSL fallback, and about 1–5 minutes on Linux. Please be patient and **do not close the window** until it says `Done!` — it reloads automatically when finished, and you only ever need to do this once.
+   - *(Already have a compiled `libnrsc5.dll` / `libnrsc5.so`? Click **Select DLL…** (Linux / macOS: **Select library…**) instead.)*
    - Desktop menu shortcut: **Help > External HD Radio (nrsc5)...**.
    - Expand **Advanced / Manual commands** inside the dialog if you prefer to run the commands yourself.
 
@@ -595,7 +665,7 @@ Due to DVSI's US patent **US 8,359,197 B2** (listed as active in the US until **
 ETSI's reference speech codec licence does not allow redistribution, so it is built once on your own PC. Control channels, slot maps, call tracking, and encryption detection work built-in; only clear (unencrypted) calls can be heard.
 
 1. Click **Setup / Install…** in the `TETRA` banner → **TETRA** tab (desktop menu shortcut: **Help > Install TETRA codec...**).
-2. If Step 1 (**Free C Compiler**) is not ready yet, click **Install Free C Compiler** on Windows (installs **WinLibs GCC** automatically in ~1–2 min with no reboot), or copy the one-line command shown for Linux/macOS. *(If WinGet is unavailable on Windows, use the **Download WinLibs…** link shown in Step 1.)*
+2. If Step 1 (**Free C Compiler**) is not ready yet, click **Install Free C Compiler** on Windows (installs **WinLibs GCC** automatically in ~1–2 min with no reboot), or on Linux (a terminal window opens; type your Linux password there). On macOS, copy the one-line command shown. *(If WinGet is unavailable on Windows, use the **Download WinLibs…** link shown in Step 1.)*
 3. Click **Build TETRA**.
    - If the automatic download fails, download the [ETSI EN 300 395-2 zip](https://www.etsi.org/deliver/etsi_en/300300_300399/30039502/01.03.01_60/en_30039502v010301p0.zip) in your browser, save it to your **Downloads** folder, and click **Build TETRA** again.
 4. Once the terminal prints `Self-test OK`, TETRA voice turns on by itself in a few seconds and your radio stays connected. The TETRA strip updates to `Codec ETSI ready`.

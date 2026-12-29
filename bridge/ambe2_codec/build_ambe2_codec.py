@@ -67,17 +67,47 @@ def find_compiler(explicit: str = "") -> list[str]:
         exe = shutil.which(c[0]) or (c[0] if os.path.isfile(c[0]) else None)
         if exe:
             return [exe] + c[1:]
-    raise RuntimeError(
-        "No C compiler found. On Windows install WinLibs:\n"
-        "    winget install BrechtSanders.WinLibs.POSIX.UCRT\n"
-        "or use the Install Free C Compiler button in External Codecs Setup."
-    )
+    raise RuntimeError("No C compiler found. " + {
+        "win32": "Install WinLibs:\n    winget install BrechtSanders.WinLibs.POSIX.UCRT\n"
+                 "or use the Install Free C Compiler button in External Codecs Setup.",
+        "darwin": "Run this in a terminal, then try again:\n    xcode-select --install",
+    }.get(sys.platform, "Use Step 1 in External Codecs Setup, or run this in a terminal, then try again:\n"
+                        "    sudo apt install build-essential      (Fedora: sudo dnf install gcc make)"))
+
+
+def _tool_env(cc):
+    """Environment for the compiler: its own folder first, and without the app's bundled libraries (Linux)."""
+    env = os.environ.copy()
+    if getattr(sys, "frozen", False) and sys.platform != "win32":
+        # PyInstaller points LD_LIBRARY_PATH at its own libraries, which can be older than the ones gcc needs
+        original = env.pop("LD_LIBRARY_PATH_ORIG", None)
+        if original:
+            env["LD_LIBRARY_PATH"] = original
+        else:
+            env.pop("LD_LIBRARY_PATH", None)
+    if os.path.isabs(cc[0]):
+        env["PATH"] = os.path.dirname(cc[0]) + os.pathsep + env.get("PATH", "")
+    return env
+
+
+def _downloads_dirs():
+    """The user's Downloads folder, also when Linux names it in another language."""
+    dirs = [os.path.join(os.path.expanduser("~"), "Downloads")]
+    if sys.platform.startswith("linux") and shutil.which("xdg-user-dir"):
+        try:
+            found = subprocess.run(["xdg-user-dir", "DOWNLOAD"], capture_output=True, text=True, timeout=5).stdout.strip()
+        except (OSError, subprocess.SubprocessError):
+            found = ""
+        # xdg-user-dir answers with the home folder itself when no Downloads folder is set
+        if found and os.path.realpath(found) != os.path.realpath(os.path.expanduser("~")) and found not in dirs:
+            dirs.append(found)
+    return dirs
 
 
 def find_zip(explicit: str, work_dir: str, allow_download: bool) -> str:
     if explicit and os.path.isfile(explicit):
         return os.path.abspath(explicit)
-    for search_dir in (work_dir, HERE, os.path.join(os.path.expanduser("~"), "Downloads")):
+    for search_dir in (work_dir, HERE, *_downloads_dirs()):
         if not os.path.isdir(search_dir):
             continue
         for pat in ("mbelib*.zip", "mbe*.zip"):
@@ -88,7 +118,9 @@ def find_zip(explicit: str, work_dir: str, allow_download: bool) -> str:
         os.makedirs(work_dir, exist_ok=True)
         dest = os.path.join(work_dir, ZIP_NAME)
         log(f"Downloading upstream mbelib source from {UPSTREAM_ZIP_URL} ...")
-        urllib.request.urlretrieve(UPSTREAM_ZIP_URL, dest)
+        # A download that stops halfway must not be picked up as the source zip the next time
+        urllib.request.urlretrieve(UPSTREAM_ZIP_URL, dest + ".part")
+        os.replace(dest + ".part", dest)
         return os.path.abspath(dest)
     raise RuntimeError(
         "No mbelib source zip found.\n"
@@ -145,10 +177,7 @@ def build_shared_lib(cc: list[str], c_files: list[str], inc_dirs: list[str], out
     cmd = cc + flags + [f"-I{d}" for d in inc_dirs] + c_files + ["-o", out_path]
     if os.name != "nt":
         cmd.append("-lm")
-    env = os.environ.copy()
-    if os.path.isabs(cc[0]):
-        cc_dir = os.path.dirname(cc[0])
-        env["PATH"] = cc_dir + os.pathsep + env.get("PATH", "")
+    env = _tool_env(cc)
     log(f"Compiling {len(c_files)} source files -> {out_path} ...")
     subprocess.run(cmd, check=True, env=env)
     override_file = os.path.join(out_dir, "ambe2_path.txt")

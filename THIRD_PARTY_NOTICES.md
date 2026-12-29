@@ -8,6 +8,9 @@ Changelog (UTC):
 - 2026-12-17T01:05:00Z: v0.2.81-alpha: ft8_lib (libftx.dll) for the FT8 / FT4 panel; WSJT-X jt9 / wsprd as optional, user-installed.
 - 2026-12-23T02:57:00Z: The source section names the original project of each GPL / LGPL part and no longer links to the private repository.
 - 2026-12-23T03:05:00Z: The bridge's own source code is published on SDRME_SDR-Releases
+- 2026-12-28T19:29:00Z: KiwiSDR public list and receivers (online service)
+- 2026-12-28T19:56:00Z: KiwiSDR licence review: server, kiwiclient and Dyatlov listed as references; note about the list data
+- 2026-12-28T20:08:00Z: world-atlas / Natural Earth (map of the KiwiSDR receivers)
 -->
 # Third-party notices and licences
 
@@ -42,6 +45,7 @@ This page states facts about the licences. It is not legal advice.
 | React, React DOM, scheduler | User interface | MIT | `npm-bundled-notices.txt` |
 | Lucide icons (lucide-react) | Icons | ISC | `npm-bundled-notices.txt` |
 | satellite.js | Satellite orbits (SGP4) for the SSTV Doppler correction | MIT | `npm-bundled-notices.txt` |
+| world-atlas (Natural Earth) | World map of the KiwiSDR receivers: land, borders and country names, shipped with the app (https://www.naturalearthdata.com) | ISC (package); map data public domain | `npm-bundled-notices.txt` |
 | GeoNames city list | City names and positions for the location in the SSTV window; shortened from the full list (https://www.geonames.org, through the npm package all-the-cities, MIT) | CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/) | |
 | marked | Shows the User Guide in Settings > Help | MIT | `npm-bundled-notices.txt` |
 | LAME MP3 encoder (lamejs) | MP3 recording | LGPL-3.0 | `LGPL-3.0.txt`, `GPL-3.0.txt` |
@@ -104,6 +108,8 @@ Full texts: `GPL-3.0.txt`, `GPL-2.0.txt`, `LGPL-2.1.txt`, `LGPL-3.0.txt`, `Apach
 | nrsc5 (libnrsc5, user-supplied) | Optional HD Radio decoder (FM and AM / MW IBOC) | GPL-3.0-or-later | Not shipped. Users supply their own compiled `libnrsc5` DLL / `.so` (or build locally with `bridge/nrsc5/build_nrsc5.sh`) via **Help > External HD Radio (nrsc5)...** or the WFM / AM HD panel. HD Radio / HDC belong to Xperi |
 | CARTO Dark Matter & OpenStreetMap basemap tiles | Map backgrounds for ADS-B Radar & HFDL Global Map | CARTO Basemap Terms (non-commercial) & OpenStreetMap ODbL | Loaded live online (not shipped). Attribution: *© OpenStreetMap contributors © CARTO*. Free for non-commercial use; commercial/high-volume use may require a CARTO licence |
 | ADSBdb, HexDB and adsb.lol | Public aircraft metadata, photo & route lookup (ADS-B / HFDL) | Public aviation lookup APIs | Queried live on demand; cached locally in memory |
+| Wikidata and Wikimedia Commons | Ship details & photos for ship numbers (MMSI) in the DSC log | Wikidata: CC0 1.0. Photos: the licence shown with each one (mostly Creative Commons) | Queried live when you click a ship number; the photo's author and licence are shown with it. The MarineTraffic and VesselFinder buttons only open their web pages; no data is read from them. Not affiliated |
+| KiwiSDR public list and receivers | KiwiSDR web receivers as a signal source | Online service; each receiver belongs to its owner, who sets the rules | The app connects only to the receiver you choose, after **Connect**. The list is the public data file of the map of public KiwiSDRs, <http://rx.linkfanel.net/> (Dyatlov map maker by Pierre Ynard), which is made from the list on kiwisdr.com. No licence or terms of use for this data were found (checked 2026-12-28), so it is not shipped with the app: your own copy is loaded when you open the drop-down and kept 30 minutes. The owner sees your IP address and frequency. The client in the bridge was written for SDRME_SDR; it contains no code of the projects below (see *Used as references only*). KiwiSDR is a project of its own; not affiliated |
 | retlector.eu TLE satellite feed | Active satellite TLEs (SSTV Doppler correction) | Public TLE data feed | Fetched on demand; cached locally for 6 hours |
 | PSK Reporter and WSPRnet | Opt-in FT8 / FT4 / WSPR reception spot reporting | Public amateur-radio reception networks (see each service's terms) | Disabled by default. Uploads to `report.pskreporter.info:4739` (IPFIX/UDP) and `https://wsprnet.org/post` (HTTP) |
 | WSJT-X 2.x (jt9, wsprd) | FT8 / FT4 panel: JT65, JT9, JT4, Q65, FST4, FST4W, WSPR (optional; also FT8 / FT4 when chosen) | GPL-3.0 | Not included: install WSJT-X from https://wsjt.sourceforge.io/wsjtx.html; SDRME_SDR runs its `jt9` / `wsprd` as separate programs. The GridTracker link writes the WSJT-X compatible UDP message format from scratch. WSJT-X is by Joe Taylor, K1JT, and the WSJT Development Group; SDRME_SDR is not affiliated with it |
@@ -120,6 +126,8 @@ Full texts: `GPL-3.0.txt`, `GPL-2.0.txt`, `LGPL-2.1.txt`, `LGPL-3.0.txt`, `Apach
 | OP25, SDRTrunk, MMDVMHost, gr-ysf, DSDcc, JMBE, mbelib-neo | P25 Phase 2 scrambler and ISCH, YSF FICH CRC and interleave, vocoder phase constants | GPL-2.0-or-later / GPL-3.0 |
 | M17 specification and libm17 | M17 sync words, randomizer, puncturing, interleaver, Golay, CRC and callsign coding (decoder written from the specification rev 2.1.0; tables and test vectors checked against libm17 1.4.5, https://github.com/M17-Project/libm17) | GFDL-1.3 (specification text), GPL-2.0-or-later (libm17) |
 | osmo-tetra | TETRA codec block format and the small portability fixes applied when the ETSI codec is built on your PC | AGPL-3.0 |
+| KiwiSDR server (Beagle_SDR_GPS) and kiwiclient | KiwiSDR connection: messages, their order and data formats (https://github.com/jks-prv/Beagle_SDR_GPS, https://github.com/jks-prv/kiwiclient). The client in the Hardware Bridge is its own program; no code copied | Server: mix of LGPL-2.0-or-later, GPL and MIT; kiwiclient: GPL-2.0-or-later |
+| Dyatlov map maker | Format of the KiwiSDR list file (https://github.com/priyom/dyatlov); no code copied | GPL-3.0-or-later |
 | dumphfdl and liquid-dsp | Cross-checks for ARINC 635 HFDL framing, scrambler, constellation and PDU field conventions (clean-room implementation; no code copied) | GPL-3.0 (dumphfdl), MIT (liquid-dsp) |
 
 Protocol tables (sync words, interleave orders, CRC polynomials) come from the published standards and were

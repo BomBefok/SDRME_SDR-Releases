@@ -25,14 +25,35 @@ Changelog (UTC):
 - 2026-12-16T21:30:00Z: v0.2.83-alpha (Linux desktop build): with SDRME_REQUIRE_NATIVE_LIBS=1 (set by the Linux CI job)
   a missing HD Radio, FreeDV, FT8/FT4 or RTL-SDR library fails the self-test on Linux / macOS too.
 - 2026-12-22T03:00:00Z: self-test also loads the bundled SoapyRemote library (libsoapyremote); same strict rule.
+- 2026-12-28: self-test fails when numpy needs a newer processor than SSE3 (the bridge stopped on older PCs).
+- 2026-12-28: Linux: secure downloads (codec sources) also work on systems that keep their certificates in another
+  folder than the build system (Fedora, openSUSE).
 - 2026-12-22T21:30:00Z: self-test also loads both bundled Airspy libraries; same strict rule.
 """
 
 import os
+import platform
 import sys
 
 for _blas_var in ("OPENBLAS_NUM_THREADS", "OMP_NUM_THREADS", "MKL_NUM_THREADS"):
     os.environ.setdefault(_blas_var, "1")
+
+
+
+def _find_system_certificates():
+    """The bundled Python looks for HTTPS certificates where Ubuntu keeps them; other Linux systems use other places."""
+    if not sys.platform.startswith("linux") or os.environ.get("SSL_CERT_FILE"):
+        return
+    if os.path.isfile("/usr/lib/ssl/cert.pem") or os.path.isdir("/usr/lib/ssl/certs"):
+        return
+    for path in ("/etc/ssl/certs/ca-certificates.crt", "/etc/pki/tls/certs/ca-bundle.crt",
+                 "/etc/pki/ca-trust/extracted/pem/tls-ca-bundle.pem", "/etc/ssl/ca-bundle.pem", "/etc/ssl/cert.pem"):
+        if os.path.isfile(path):
+            os.environ["SSL_CERT_FILE"] = path
+            return
+
+
+_find_system_certificates()
 
 
 def self_test():
@@ -94,6 +115,13 @@ def self_test():
     }))
     # [2026-12-16T21:30:00Z] Original: Windows only (sys.platform == "win32"); CI on Linux sets SDRME_REQUIRE_NATIVE_LIBS=1
     strict = sys.platform == "win32" or os.environ.get("SDRME_REQUIRE_NATIVE_LIBS") == "1"
+    # numpy built for x86-64-v2 kills the bridge with "Illegal instruction" on older processors (bridge/constraints-app.txt)
+    from numpy._core._multiarray_umath import __cpu_baseline__
+    too_new = sorted(set(__cpu_baseline__) - {"SSE", "SSE2", "SSE3"})
+    if strict and platform.machine().lower() in ("x86_64", "amd64") and too_new:
+        print(f"numpy {numpy.__version__} needs a newer processor ({', '.join(too_new)}); see bridge/constraints-app.txt",
+              file=sys.stderr)
+        sys.exit(1)
     # HD Radio (libnrsc5) is external / user-supplied (not bundled), so a missing library must not fail self-test.
     if strict and not (fdv["codec2"] and fdv["rade"]):
         print(f"FreeDV libraries missing: {fdv['codec2Error'] or ''} {fdv['radeError'] or ''}", file=sys.stderr)
