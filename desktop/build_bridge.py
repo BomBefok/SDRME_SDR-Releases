@@ -10,6 +10,8 @@ desktop app runs without requiring a separate Python install.
 - On Linux / macOS: freezes with PyInstaller (--onedir) as before.
 
 Changelog (UTC):
+- 2026-12-29T17:30:00Z: PlutoSDR: bundles bridge/pluto_driver.py and, when present, bridge/pluto/win64/*.dll (libiio1 and
+  the DLLs it loads). Without them the build says so and the PlutoSDR option reports libiio as missing.
 - 2026-12-10T20:30:00Z: Created (v0.2.36-alpha). One-folder build (not one-file).
 - 2026-12-14T21:10:00Z: RTL-SDR V3/V4 support: bundles bridge/rtlsdr_driver.py and x64 RTL-SDR Blog DLLs.
 - 2026-12-16T00:20:00Z: FreeDV decoder (v0.2.65-alpha): bundles freedv_server.py and libcodec2 / librade.
@@ -45,7 +47,7 @@ DIST_DIR = os.path.join(BUILD, "bridge-dist", "sdrme-bridge")
 EMBED_PY_VERSION = "3.12.10"
 EMBED_PY_ZIP_NAME = f"python-{EMBED_PY_VERSION}-embed-amd64.zip"
 EMBED_PY_URL = f"https://www.python.org/ftp/python/{EMBED_PY_VERSION}/{EMBED_PY_ZIP_NAME}"
-EMBED_SUBDIRS = ("tetra_codec", "ambe2_codec", "nrsc5", "freedv", "wsjtx", "soapysdr", "airspy", "rtlsdr")
+EMBED_SUBDIRS = ("tetra_codec", "ambe2_codec", "nrsc5", "freedv", "wsjtx", "soapysdr", "airspy", "rtlsdr", "pluto")
 
 
 def _run_self_tests(cmd_prefix, label):
@@ -178,6 +180,22 @@ def build_windows_embeddable():
     else:
         print(f"[build_bridge] No RTL-SDR DLLs in {rtlsdr_src} (run bridge/rtlsdr/fetch_rtlsdr_dll.py to bundle V3/V4)")
 
+    # PlutoSDR (optional): libiio1.dll and the DLLs it loads (libusb, libserialport, libzstd, libxml2). Their
+    # files and licences are listed in bridge/pluto/README.md; without them the PlutoSDR option reports libiio missing.
+    pluto_src = os.path.join(BRIDGE, "pluto", "win64")
+    pluto_dst = os.path.join(app_dir, "pluto", "win64")
+    pluto_bundled = 0
+    if os.path.isdir(pluto_src):
+        for fname in sorted(os.listdir(pluto_src)):
+            if fname.lower().endswith(".dll"):
+                _copy_if_file(os.path.join(pluto_src, fname), os.path.join(pluto_dst, fname))
+                pluto_bundled += 1
+    if pluto_bundled > 0:
+        _copy_if_file(os.path.join(LICENSES, "LGPL-2.1.txt"), os.path.join(app_dir, "pluto", "LGPL-2.1.txt"))
+        print(f"[build_bridge] Bundled {pluto_bundled} PlutoSDR (libiio) DLL file(s) from {pluto_src}", flush=True)
+    else:
+        print(f"[build_bridge] No PlutoSDR libiio DLLs in {pluto_src} (see bridge/pluto/README.md)", flush=True)
+
     # Required Windows native DLLs (SoapyRemote, Airspy, FreeDV/M17, FT8/FT4)
     soapy_src = os.path.join(BRIDGE, "soapysdr", "win64", "libsoapyremote.dll")
     if not _copy_if_file(soapy_src, os.path.join(app_dir, "soapysdr", "win64", "libsoapyremote.dll")):
@@ -238,6 +256,7 @@ def build_pyinstaller():
         "--hidden-import", "nrsc5",
         "--hidden-import", "rtlsdr_driver",
         "--hidden-import", "airspy_driver",
+        "--hidden-import", "pluto_driver",
         "--hidden-import", "rf_tools",
         "--hidden-import", "build_tetra_codec",
         "--hidden-import", "ambe2_codec",

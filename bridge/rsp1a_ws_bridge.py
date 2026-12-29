@@ -1,6 +1,11 @@
 #!/usr/bin/env python3
 """
 Changelog (UTC):
+- 2026-12-29T19:00:00Z: PlutoSDR: when the last app disconnects, the radio is released (stream stopped, libiio closed) and
+  reopened for the next app. The Windows app stops the bridge with taskkill /F, so the radio must be free before that.
+- 2026-12-29T17:30:00Z: PlutoSDR (ADALM-Pluto, AD9364) over libiio 1.0 (bridge/pluto_driver.py): --driver pluto, --pluto-uri
+  (default ip:192.168.2.1, the radio's USB network adapter), hw_family "pluto", pluto_gain_mode / pluto_gain settings,
+  probed and auto-detected after the Airspy. The DSP gets the Pluto's 12-bit samples scaled to int16.
 - 2026-12-28T21:58:00Z: a crash or a hang in a radio library writes where it happened to the log (faulthandler).
 - 2026-12-28T21:20:00Z: --exit-with-parent (Linux / macOS): the bridge ends when the app that started it is gone, so it does not keep
   the radio, the network server and port 8765. rtl_tcp: the greeting is read completely and checked.
@@ -260,6 +265,12 @@ try:
     import airspy_driver as _airspy
 except ImportError:
     _airspy = None
+
+# [2026-12-29T17:30:00Z] PlutoSDR (AD9364) over libiio 1.0
+try:
+    import pluto_driver as _pluto
+except ImportError:
+    _pluto = None
 
 # [2026-12-15T22:00:00Z] v0.2.64-alpha: wideband noise blanker, gain optimizer, ADC resolution table
 try:
@@ -1107,8 +1118,12 @@ def probe_all_devices():
 
     air = _airspy.probe_airspy() if _airspy is not None else {
         "libraryFound": False, "devices": [], "error": "airspy_driver.py not loaded."}
+    # [2026-12-29T17:30:00Z] PlutoSDR (default ip:192.168.2.1); its error is only shown when libiio itself is missing
+    pluto = _pluto.probe_pluto() if _pluto is not None else {
+        "libraryFound": False, "devices": [], "error": "pluto_driver.py not loaded."}
 
-    combined_devices = list(sdrp.get("devices") or []) + list(rtl.get("devices") or []) + air["devices"]
+    combined_devices = (list(sdrp.get("devices") or []) + list(rtl.get("devices") or []) + air["devices"]
+                        + list(pluto.get("devices") or []))
     top_error = sdrp.get("error")
     # If at least one SDRplay or RTL-SDR device is detected (or RTL-SDR library is ready), don't treat a missing SDRplay install as an error
     if combined_devices or rtl.get("libraryFound"):
@@ -1122,6 +1137,7 @@ def probe_all_devices():
         "sdrplay": sdrp,
         "rtlsdr": rtl,
         "airspy": air,
+        "pluto": pluto,
     }
 
 
@@ -3148,8 +3164,10 @@ class Rsp1aController:
         use_rtl_tcp=None,
         use_spyserver=None,
         use_soapy_remote=None,
+        pluto_uri=None,
     ):
         self.use_rsp_tcp = use_rsp_tcp
+        self.pluto_uri = (pluto_uri or "").strip() or None  # [2026-12-29T17:30:00Z] PlutoSDR libiio address
         self.use_rtl_tcp = use_rtl_tcp
         self.use_spyserver = use_spyserver
         self.use_soapy_remote = use_soapy_remote
@@ -3222,6 +3240,10 @@ class Rsp1aController:
 
     def _is_airspy(self) -> bool:
         return self.hw_family == "airspy"
+
+    def _is_pluto(self) -> bool:
+        """[2026-12-29T17:30:00Z] PlutoSDR (bridge/pluto_driver.py)"""
+        return self.hw_family == "pluto"
 
     def iq_rate(self) -> int:
         """[2026-12-22T21:30:00Z] Rate of the IQDC stream, as WidebandDspProcessor._process_ddc makes it."""
@@ -3308,7 +3330,7 @@ class Rsp1aController:
             return
         nd = self.native_driver
         is_rtl = self._is_rtlsdr()
-        no_lna = is_rtl or self._is_airspy()  # no SDRplay LNA states
+        no_lna = is_rtl or self._is_airspy() or self._is_pluto()  # no SDRplay LNA states
         active_span = int(nd.span_rate) if nd else int(self.span_rate)
         active_freq = int(nd.center_freq) if nd else int(self.center_freq)
         active_if = nd.if_type if nd else 0
@@ -3405,6 +3427,9 @@ class Rsp1aController:
             return
         if self._is_airspy():
             self._send_json({"type": "gain_opt", "state": "error", "message": "Optimize gain is not available for Airspy radios."})
+            return
+        if self._is_pluto():
+            self._send_json({"type": "gain_opt", "state": "error", "message": "Optimize gain is not available for PlutoSDR radios."})
             return
         self._gain_opt_running = True
         self._gain_opt_abort = False
@@ -3614,6 +3639,23 @@ class Rsp1aController:
         self._take_native_tuning()
         return self.device_name
 
+    def _open_native_pluto(self):
+        """[2026-12-29T17:30:00Z] PlutoSDR over libiio (bridge/pluto_driver.py)"""
+        if _pluto is None:
+            raise RuntimeError("bridge/pluto_driver.py could not be loaded.")
+        drv = _pluto.NativePlutoDriver(
+            dsp_cls=WidebandDspProcessor,
+            target_ws_rate=self.target_ws_rate,
+            uri=self.pluto_uri,
+            device_index=self.requested_device_index,
+            serial=self.requested_device_serial,
+        )
+        self.device_name, self.serial = drv.open(self._broadcast_bytes, on_telemetry=self._broadcast_adc_telemetry)
+        self.native_driver = drv
+        self.hw_family = "pluto"
+        self._take_native_tuning()
+        return self.device_name
+
     def _take_native_tuning(self):
         nd = self.native_driver
         self.center_freq, self.vfo_freq = int(nd.center_freq), int(nd.vfo_freq)
@@ -3778,6 +3820,10 @@ class Rsp1aController:
         if self.requested_driver in ("airspyhf", "airspy"):
             return self._open_native_airspy(self.requested_driver)
 
+        # 3c. [2026-12-29T17:30:00Z] Explicit PlutoSDR driver requested
+        if self.requested_driver == "pluto":
+            return self._open_native_pluto()
+
         # 4. Direct Native SDRplay API v3 ctypes driver (preferred when requested or in auto mode if RSP present)
         sdrplay_err = None
         if self.requested_driver in ("auto", "sdrplay"):
@@ -3819,6 +3865,15 @@ class Rsp1aController:
                 except Exception as exc:
                     airspy_err = exc
 
+        # 5c. [2026-12-29T17:30:00Z] Auto-detect PlutoSDR: only when libiio reports one at the address
+        pluto_err = None
+        if self.requested_driver == "auto" and _pluto is not None:
+            if _pluto.probe_pluto(self.pluto_uri)["devices"]:
+                try:
+                    return self._open_native_pluto()
+                except Exception as exc:
+                    pluto_err = exc
+
         # 6. Fallback: SoapySDRPlay3
         if HAS_SOAPY and self.requested_driver in ("auto", "sdrplay"):
             results = SoapySDR.Device.enumerate(dict(driver="sdrplay"))
@@ -3845,9 +3900,11 @@ class Rsp1aController:
             details.append(f"RTL-SDR: {rtlsdr_err}")
         if airspy_err:
             details.append(f"Airspy: {airspy_err}")
+        if pluto_err:
+            details.append(f"PlutoSDR: {pluto_err}")
         detail_str = f" ({'; '.join(details)})" if details else ""
         raise RuntimeError(
-            "No SDRplay RSP, RTL-SDR V3/V4 or Airspy hardware could be opened"
+            "No SDRplay RSP, RTL-SDR V3/V4, Airspy or PlutoSDR hardware could be opened"
             f"{detail_str}. Check SDRplayAPIService or plug in an RTL-SDR V3/V4 with WinUSB (Zadig) & rtlsdr.dll."
         )
 
@@ -4022,7 +4079,8 @@ class Rsp1aController:
 
         # [2026-12-14T21:15:00Z] Native RTL-SDR V3/V4 driver handles its own bandwidth, gain, direct sampling, PPM, Bias-T
         # [2026-12-22T21:30:00Z] and so does the Airspy driver
-        if self.native_driver and (self._is_rtlsdr() or self._is_airspy()):
+        # [2026-12-29T17:30:00Z] and the PlutoSDR driver
+        if self.native_driver and (self._is_rtlsdr() or self._is_airspy() or self._is_pluto()):
             self.native_driver.update_config(data)
             self._take_native_tuning()
             return
@@ -4189,6 +4247,19 @@ class Rsp1aController:
                     self._pending[ws] = n
                 else:
                     self._pending.pop(ws, None)
+
+    def release_radio_if_idle(self):
+        """[2026-12-29T19:00:00Z] PlutoSDR: no app connected -> let the radio go (see PlutoDriver.release)."""
+        nd = self.native_driver
+        if self._is_pluto() and nd is not None and not self.clients and not nd.released:
+            nd.release()
+
+    def reacquire_radio(self):
+        """[2026-12-29T19:00:00Z] An app connects while the PlutoSDR is released -> open it again first."""
+        nd = self.native_driver
+        if self._is_pluto() and nd is not None and nd.released:
+            nd.reopen()
+            self._take_native_tuning()
 
     def bias_off(self):
         """
@@ -4597,6 +4668,7 @@ async def run_server(args):
         driver=args.driver,
         device_index=args.device_index,
         device_serial=args.device_serial,
+        pluto_uri=args.pluto_uri,
     )
     # [2026-12-22T03:00:00Z] One clear last line for a network server that cannot be used (the app looks for this marker)
     network = next(
@@ -4754,6 +4826,10 @@ async def run_server(args):
 
     async def handler(ws):
         ctrl.clients.add(ws)
+        try:
+            await asyncio.to_thread(ctrl.reacquire_radio)
+        except Exception as exc:
+            print(f"[RSP1A Bridge] Could not reopen the radio: {exc}", file=sys.stderr, flush=True)
         print(f"[RSP1A Bridge] Web client connected ({len(ctrl.clients)} active)", flush=True)
         await ws.send(json.dumps({
             "type": "device_info",
@@ -4836,6 +4912,7 @@ async def run_server(args):
             ctrl.clients.discard(ws)
             if not ctrl.clients:
                 ctrl.bias_off()
+                await asyncio.to_thread(ctrl.release_radio_if_idle)
                 if adsb and adsb.enabled:
                     adsb.configure({"enabled": False})
                     if ctrl.native_driver and ctrl.hw_family == "sdrplay":
@@ -4886,11 +4963,13 @@ def main():
     parser.add_argument("--port", type=int, default=8765)
     parser.add_argument(
         "--driver",
-        choices=("auto", "sdrplay", "rtlsdr", "airspyhf", "airspy"),
+        choices=("auto", "sdrplay", "rtlsdr", "airspyhf", "airspy", "pluto"),
         default="auto",
-        help="Preferred hardware driver (auto, sdrplay, rtlsdr, airspyhf = HF+ / Discovery, airspy = R2 / Mini)",
+        help="Preferred hardware driver (auto, sdrplay, rtlsdr, airspyhf = HF+ / Discovery, airspy = R2 / Mini, pluto = PlutoSDR)",
     )
     parser.add_argument("--device-index", type=int, default=0, help="Device index (RTL-SDR, and SDRplay when --driver sdrplay; v0.2.76-alpha)")
+    parser.add_argument("--pluto-uri", default=None,
+                        help="PlutoSDR libiio address (default ip:192.168.2.1, the radio's USB network adapter; usb:... also works)")
     parser.add_argument("--device-serial", default=None, help="Optional device serial number to open")
     parser.add_argument("--rsp-tcp", default=None, help="Optional rsp_tcp host:port relay mode")
     parser.add_argument("--rtl-tcp", default=None, help="Optional rtl_tcp host:port relay mode")
